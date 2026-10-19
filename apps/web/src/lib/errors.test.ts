@@ -59,4 +59,15 @@ describe("contrato de errores", () => {
     const ok = new Request("http://x.test/", { method: "POST", body: JSON.stringify({ email: "a@b.co" }) });
     await expect(readJson(ok, schema)).resolves.toEqual({ email: "a@b.co" });
   });
+
+  it("readJson rechaza cuerpos demasiado grandes (413), declarados o reales", async () => {
+    const schema = z.object({ t: z.string() });
+    const body = JSON.stringify({ t: "ñ".repeat(60) }); // 2 bytes por carácter
+    const real = new Request("http://x.test/", { method: "POST", body });
+    await expect(readJson(real, schema, { maxBytes: 100 })).rejects.toMatchObject({ code: "PAYLOAD_TOO_LARGE", status: 413 });
+    const declared = new Request("http://x.test/", { method: "POST", body: "{}", headers: { "content-length": "999999" } });
+    await expect(readJson(declared, schema)).rejects.toMatchObject({ code: "PAYLOAD_TOO_LARGE" });
+    const ok = new Request("http://x.test/", { method: "POST", body });
+    await expect(readJson(ok, schema, { maxBytes: 200 })).resolves.toEqual({ t: "ñ".repeat(60) });
+  });
 });

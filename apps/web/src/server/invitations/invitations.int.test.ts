@@ -17,6 +17,7 @@ import {
   createInvitationSchema,
   getDraftForEdit,
   updateDraft,
+  updateInvitationSchema,
   type RequestContext,
 } from "./invitations";
 
@@ -44,6 +45,10 @@ const input = (over: Record<string, unknown> = {}) =>
     consents: { privacy: true },
     ...over,
   });
+
+/** Entrada del PUT con los valores por defecto del esquema (saveKind, overwrite). */
+const upd = (over: Record<string, unknown>) =>
+  updateInvitationSchema.parse({ templateId: "dev-salvia", paletteId: "terracota", doc: doc(), version: 1, ...over });
 
 /** El token de verificación solo existe en el correo enviado: se extrae de ahí (prueba del canal). */
 function lastMailTo(to: string) {
@@ -84,7 +89,7 @@ describe("POST /api/v1/invitations · createDraftInvitation", () => {
     expect(created.status).toBe("DRAFT");
     expect(created.version).toBe(1);
     expect(created.emailSent).toBe(true);
-    expect(created.editUrl).toBe(`http://localhost:3000/crear?i=zoe-y-inigo#k=${created.editKey}`);
+    expect(created.editUrl).toBe(`http://localhost:3000/editar/zoe-y-inigo#k=${created.editKey}`);
     expect(JSON.stringify(created)).not.toMatch(/verificar|#t=/); // el creador no recibe el token
 
     const inv = await prisma.invitation.findUniqueOrThrow({
@@ -201,7 +206,7 @@ describe("POST /api/v1/invitations · createDraftInvitation", () => {
     const mail = lastMailTo(email);
     expect(mail.subject).toBe("Confirm your email to save your draft");
     expect(mail.text).toMatch(/http:\/\/localhost:3000\/en\/verificar#t=/);
-    expect(mail.text).toMatch(/http:\/\/localhost:3000\/en\/crear\?i=/);
+    expect(mail.text).toMatch(/http:\/\/localhost:3000\/en\/editar\/lucy-and-tom(-[a-z0-9]+)?#k=[A-Za-z0-9_-]{22}/);
   });
 
   it("mismos nombres ⇒ slug único con sufijo; mercado según país", async () => {
@@ -265,7 +270,7 @@ describe("POST /api/v1/invitations · createDraftInvitation", () => {
 
     it("actualiza con versión correcta, cambia estilo sin perder contenido y guarda historial", async () => {
       const changed = { ...doc(), greeting: { ...doc().greeting, text: "Los esperamos con alegría" } };
-      const r = await updateDraft(prisma, created.slug, created.editKey, { templateId: "dev-noche", paletteId: "azul", doc: changed, version: 1 }, NOW);
+      const r = await updateDraft(prisma, created.slug, created.editKey, upd({ templateId: "dev-noche", paletteId: "azul", doc: changed, version: 1 }), LATER);
       expect(r.version).toBe(2);
       const d = await getDraftForEdit(prisma, created.slug, created.editKey, NOW);
       expect(d.templateId).toBe("dev-noche");
@@ -275,7 +280,7 @@ describe("POST /api/v1/invitations · createDraftInvitation", () => {
 
     it("versión desactualizada ⇒ CONFLICT_VERSION (409) sin cambios", async () => {
       await expect(
-        updateDraft(prisma, created.slug, created.editKey, { templateId: "dev-aurora", paletteId: "rosa", doc: doc(), version: 1 }, NOW),
+        updateDraft(prisma, created.slug, created.editKey, upd({ templateId: "dev-aurora", paletteId: "rosa", doc: doc(), version: 1 }), NOW),
       ).rejects.toMatchObject({ code: "CONFLICT_VERSION", status: 409 });
       expect((await getDraftForEdit(prisma, created.slug, created.editKey, NOW)).templateId).toBe("dev-noche");
     });
@@ -283,15 +288,71 @@ describe("POST /api/v1/invitations · createDraftInvitation", () => {
     it("documento inválido en PUT ⇒ VALIDATION", async () => {
       const bad = { ...doc(), event: { ...doc().event, date: "2027-02-30" } };
       await expect(
-        updateDraft(prisma, created.slug, created.editKey, { templateId: "dev-noche", paletteId: "azul", doc: bad, version: 2 }, NOW),
+        updateDraft(prisma, created.slug, created.editKey, upd({ templateId: "dev-noche", paletteId: "azul", doc: bad, version: 2 }), NOW),
       ).rejects.toMatchObject({ code: "VALIDATION", fields: { "doc.event.date": "date_nonexistent" } });
     });
 
     it("invitación suspendida no se edita", async () => {
       await prisma.invitation.update({ where: { slug: created.slug }, data: { status: "SUSPENDED" } });
       await expect(
-        updateDraft(prisma, created.slug, created.editKey, { templateId: "dev-noche", paletteId: "azul", doc: doc(), version: 2 }, NOW),
+        updateDraft(prisma, created.slug, created.editKey, upd({ templateId: "dev-noche", paletteId: "azul", doc: doc(), version: 2 }), NOW),
       ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    });
+  });
+
+  describe("autoguardado: puntos de control de versión (§8.4)", () => {
+    const at = (ms: number) => new Date(NOW.getTime() + ms);
+    const versions = (slug: string) =>
+      prisma.invitationVersion.findMany({ where: { invitation: { slug } }, orderBy: { version: "asc" }, select: { version: true } });
+
+    it("100 autoguardados seguidos no crean 100 versiones; sí uno cada 10 min y en cada Guardar", async () => {
+      const c = await createDraftInvitation(prisma, input({ contact: { email: "test-inv-auto@example.test" } }), ctx());
+      let version = c.version;
+      for (let i = 1; i <= 100; i++) {
+        const greeting = { title: "", text: `Cambio ${i}` };
+        const r = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: { ...doc(), greeting }, version, saveKind: "auto" }), at(i * 1000));
+        version = r.version;
+      }
+      expect(version).toBe(101); // el bloqueo optimista sube en cada guardado
+      expect((await versions(c.slug)).map((v) => v.version)).toEqual([1]); // ningún punto de control en < 10 min
+
+      const later = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: doc(), version, saveKind: "auto" }), at(11 * 60_000));
+      expect(later.checkpoint).toBe(true);
+      const manual = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: doc(), version: later.version }), at(12 * 60_000));
+      expect(manual.checkpoint).toBe(true);
+      const tooSoon = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: doc(), version: manual.version }), at(12 * 60_000 + 5000));
+      expect(tooSoon.checkpoint).toBe(false);
+      expect((await versions(c.slug)).map((v) => v.version)).toEqual([1, 102, 103]);
+    });
+
+    it("sobrescribir tras un conflicto conserva antes la versión que se pierde", async () => {
+      const c = await createDraftInvitation(prisma, input({ contact: { email: "test-inv-over@example.test" } }), ctx());
+      const other = { ...doc(), greeting: { title: "", text: "Del otro dispositivo" } };
+      const a = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: other, version: 1, saveKind: "auto" }), at(1000));
+      expect(a.checkpoint).toBe(false);
+      const mine = { ...doc(), greeting: { title: "", text: "Mío" } };
+      await expect(updateDraft(prisma, c.slug, c.editKey, upd({ doc: mine, version: 1, saveKind: "auto" }), at(2000))).rejects.toMatchObject({
+        code: "CONFLICT_VERSION",
+      });
+      const r = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: mine, version: a.version, overwrite: true }), at(3000));
+      const rows = await prisma.invitationVersion.findMany({ where: { invitation: { slug: c.slug } }, orderBy: { version: "asc" } });
+      expect(rows.map((v) => [v.version, (v.doc as { greeting: { text: string } }).greeting.text])).toEqual([
+        [1, ""],
+        [2, "Del otro dispositivo"],
+        [r.version, "Mío"],
+      ]);
+    });
+
+    it("con ediciones limitadas, el autoguardado no descuenta ediciones (C-1)", async () => {
+      const c = await createDraftInvitation(prisma, input({ contact: { email: "test-inv-limit@example.test" } }), ctx());
+      await prisma.invitation.update({ where: { slug: c.slug }, data: { unlimitedEdits: false, editsRemaining: 1 } });
+      const a = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: doc(), version: 1, saveKind: "auto" }), at(1000));
+      expect((await prisma.invitation.findUniqueOrThrow({ where: { slug: c.slug } })).editsRemaining).toBe(1);
+      const m = await updateDraft(prisma, c.slug, c.editKey, upd({ doc: doc(), version: a.version }), at(2000));
+      expect((await prisma.invitation.findUniqueOrThrow({ where: { slug: c.slug } })).editsRemaining).toBe(0);
+      await expect(updateDraft(prisma, c.slug, c.editKey, upd({ doc: doc(), version: m.version }), at(3000))).rejects.toMatchObject({
+        code: "FORBIDDEN",
+      });
     });
   });
 });

@@ -14,10 +14,12 @@ import {
   coupleDisplayName,
   daysUntilEvent,
   deriveMonogram,
+  isFormattableField,
   renderMarkdownLite,
   textOr,
   visibleBankAccounts,
   type DefaultTexts,
+  type FormattableField,
   type InvitationDoc,
 } from "@inv/template-engine";
 import type { CSSProperties, ReactNode } from "react";
@@ -58,31 +60,38 @@ export function formatEventDate(date: string, lang: string): string {
   return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 }
 
-/** Estilo de texto por campo (doc.textStyles, F-042) — valores ya validados por el esquema. */
-function textStyle(doc: InvitationDoc, path: string): CSSProperties {
+/**
+ * Estilo de texto por campo (doc.textStyles, F-042). Solo los campos de FORMATTABLE_FIELDS;
+ * valores ya validados por el esquema. El tamaño escala sobre el tamaño base del elemento
+ * (`base`, en cqw), así el formato se ve igual a cualquier tamaño de vista.
+ */
+function textStyle(doc: InvitationDoc, path: FormattableField, base: string): CSSProperties {
   const s = doc.textStyles[path];
   if (!s) return {};
   return {
     ...(s.bold ? { fontWeight: 700 } : {}),
     ...(s.italic ? { fontStyle: "italic" } : {}),
     ...(s.align ? { textAlign: s.align } : {}),
-    ...(s.scale ? { fontSize: `${s.scale}%` } : {}),
+    ...(s.scale && s.scale !== 100 ? { fontSize: `calc(${base} * ${s.scale / 100})` } : {}),
   };
 }
 
 // Regla de contraste (WCAG AA): el texto usa --inv-title o --inv-text (validados ≥ 4,5:1 en
 // las pruebas del catálogo). --inv-accent es solo para adornos SVG y bordes (no texto).
+const TITLE_SIZE = "8cqw";
+const BODY_SIZE = "4.3cqw";
+const MUTED_SIZE = "3.6cqw";
 const sectionStyle: CSSProperties = { padding: "9cqw 7cqw", textAlign: "center" };
 const titleStyle: CSSProperties = {
   fontFamily: "var(--inv-font-title)",
   color: "var(--inv-title)",
-  fontSize: "8cqw",
+  fontSize: TITLE_SIZE,
   fontWeight: 400,
   lineHeight: 1.15,
   margin: "0 0 3cqw",
 };
-const bodyStyle: CSSProperties = { fontSize: "4.3cqw", lineHeight: 1.55, margin: "0 0 2cqw" };
-const mutedStyle: CSSProperties = { ...bodyStyle, opacity: 0.8, fontSize: "3.6cqw" };
+const bodyStyle: CSSProperties = { fontSize: BODY_SIZE, lineHeight: 1.55, margin: "0 0 2cqw" };
+const mutedStyle: CSSProperties = { ...bodyStyle, opacity: 0.8, fontSize: MUTED_SIZE };
 const noteStyle: CSSProperties = {
   fontSize: "3.4cqw",
   border: "1px dashed var(--inv-accent)",
@@ -100,10 +109,11 @@ function Section({ id, children, surface }: { id: string; children: ReactNode; s
   );
 }
 
-function Title({ children, field, embedded }: { children: ReactNode; field: string; embedded: boolean }) {
+function Title({ children, field, embedded, doc }: { children: ReactNode; field: string; embedded: boolean; doc: InvitationDoc }) {
   const Tag = embedded ? "h3" : "h2";
+  const style = isFormattableField(field) ? { ...titleStyle, ...textStyle(doc, field, TITLE_SIZE) } : titleStyle;
   return (
-    <Tag data-field={field} style={titleStyle}>
+    <Tag data-field={field} style={style}>
       {children}
     </Tag>
   );
@@ -151,16 +161,17 @@ export function Hero({ doc, t, layout, ornament, embedded }: SectionContext) {
         </p>
         {photo && (
           <img
+            data-field="hero.photo"
             src={photo}
             alt=""
             style={{ width: "60%", aspectRatio: "1", objectFit: "cover", objectPosition: `${doc.hero.photo?.focusX ?? 50}% ${doc.hero.photo?.focusY ?? 50}%`, borderRadius: layout === "arch" ? "30cqw 30cqw 2cqw 2cqw" : "2cqw", margin: "0 auto 5cqw", display: "block" }}
           />
         )}
-        <p data-field="hero.tagline" style={{ textTransform: "uppercase", letterSpacing: "0.25em", fontSize: "3.4cqw", margin: "0 0 4cqw", ...textStyle(doc, "hero.tagline") }}>
+        <p data-field="hero.tagline" style={{ textTransform: "uppercase", letterSpacing: "0.25em", fontSize: "3.4cqw", margin: "0 0 4cqw", ...textStyle(doc, "hero.tagline", "3.4cqw") }}>
           {textOr(doc.hero.tagline, t.heroTagline)}
         </p>
+        {/* Cada nombre y el conector son campos propios: tocar "Lucía" edita el nombre 1 (F-041) */}
         <NamesTag
-          data-field="couple.names"
           style={{
             fontFamily: "var(--inv-font-title)",
             color: "var(--inv-title)",
@@ -169,24 +180,22 @@ export function Hero({ doc, t, layout, ornament, embedded }: SectionContext) {
             lineHeight: 1.05,
             margin: "0 0 5cqw",
             overflowWrap: "anywhere",
+            ...textStyle(doc, "couple.names", "12cqw"),
           }}
         >
-          {layout === "split" ? (
-            <>
-              {a}{" "}
-              <br />
-              <span style={{ fontStyle: "italic" }}>{connector}</span> {b}
-            </>
-          ) : (
-            `${a} ${connector} ${b}`
-          )}
+          <span data-field="couple.names.0">{a}</span>{" "}
+          {layout === "split" && <br />}
+          <span data-field="couple.connector" style={layout === "split" ? { fontStyle: "italic" } : undefined}>
+            {connector}
+          </span>{" "}
+          <span data-field="couple.names.1">{b}</span>
         </NamesTag>
         <Ornament id={ornament} width={layout === "split" ? "30%" : "40%"} />
-        <p data-field="hero.dateText" style={{ fontSize: "4.6cqw", margin: "5cqw 0 1cqw", letterSpacing: "0.05em" }}>
+        <p data-field="hero.dateText" style={{ fontSize: "4.6cqw", margin: "5cqw 0 1cqw", letterSpacing: "0.05em", ...textStyle(doc, "hero.dateText", "4.6cqw") }}>
           {date}
         </p>
         {doc.hero.place.trim() && (
-          <p data-field="hero.place" style={mutedStyle}>
+          <p data-field="hero.place" style={{ ...mutedStyle, ...textStyle(doc, "hero.place", MUTED_SIZE) }}>
             {doc.hero.place}
           </p>
         )}
@@ -200,10 +209,10 @@ export function Hero({ doc, t, layout, ornament, embedded }: SectionContext) {
 export function Greeting({ doc, t, ornament, embedded }: SectionContext) {
   return (
     <Section id="greeting">
-      <Title embedded={embedded} field="greeting.title">{textOr(doc.greeting.title, t.greetingTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="greeting.title">{textOr(doc.greeting.title, t.greetingTitle)}</Title>
       <p
         data-field="greeting.text"
-        style={{ ...bodyStyle, ...textStyle(doc, "greeting.text") }}
+        style={{ ...bodyStyle, ...textStyle(doc, "greeting.text", BODY_SIZE) }}
         dangerouslySetInnerHTML={{ __html: renderMarkdownLite(textOr(doc.greeting.text, t.greetingText)) }}
       />
       <Ornament id={ornament} width="25%" />
@@ -217,7 +226,7 @@ export function Countdown({ doc, t, now, embedded }: SectionContext) {
   const label = textOr(doc.countdown.labels.days, t.countdownLabels.days);
   return (
     <Section id="countdown" surface>
-      <Title embedded={embedded} field="countdown.title">{textOr(doc.countdown.title, t.countdownTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="countdown.title">{textOr(doc.countdown.title, t.countdownTitle)}</Title>
       {days === null ? (
         <p style={bodyStyle}>{t.dateToBeConfirmed}</p>
       ) : days > 0 ? (
@@ -237,13 +246,13 @@ function Venue({ doc, t, which, embedded }: SectionContext & { which: "ceremony"
   const query = v.mapsQuery.trim() || [v.venue, v.address].filter((s) => s.trim()).join(", ");
   return (
     <Section id={which}>
-      <Title embedded={embedded} field={`${which}.title`}>{textOr(v.title, which === "ceremony" ? t.ceremonyTitle : t.partyTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field={`${which}.title`}>{textOr(v.title, which === "ceremony" ? t.ceremonyTitle : t.partyTitle)}</Title>
       {v.time && (
         <p style={{ ...bodyStyle, fontSize: "6cqw", color: "var(--inv-title)" }} data-field={`${which}.time`}>
           {v.time}
         </p>
       )}
-      <p style={{ ...bodyStyle, fontWeight: 600 }} data-field={`${which}.venue`}>
+      <p style={{ ...bodyStyle, fontWeight: 600, ...textStyle(doc, `${which}.venue`, BODY_SIZE) }} data-field={`${which}.venue`}>
         {v.venue.trim() || t.placeToBeConfirmed}
       </p>
       {v.address.trim() && (
@@ -252,7 +261,7 @@ function Venue({ doc, t, which, embedded }: SectionContext & { which: "ceremony"
         </p>
       )}
       {v.note.trim() && (
-        <p style={mutedStyle} data-field={`${which}.note`}>
+        <p style={{ ...mutedStyle, ...textStyle(doc, `${which}.note`, MUTED_SIZE) }} data-field={`${which}.note`}>
           {v.note}
         </p>
       )}
@@ -276,9 +285,9 @@ export const Party = (ctx: SectionContext) => <Venue {...ctx} which="party" />;
 export function Schedule({ doc, t, embedded }: SectionContext) {
   return (
     <Section id="schedule" surface>
-      <Title embedded={embedded} field="schedule.title">{textOr(doc.schedule.title, t.scheduleTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="schedule.title">{textOr(doc.schedule.title, t.scheduleTitle)}</Title>
       {doc.schedule.items.length > 0 && (
-        <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ol data-field="schedule.items" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {doc.schedule.items.map((item) => (
             <li key={item.id} style={{ ...bodyStyle, display: "flex", gap: "4cqw", justifyContent: "center" }}>
               <span style={{ color: "var(--inv-title)", minWidth: "14cqw", textAlign: "right" }}>{item.time}</span>
@@ -295,7 +304,7 @@ export function Gallery({ doc, t, embedded }: SectionContext) {
   const photos = doc.gallery.photos.map((p) => ({ ...p, safe: safeMediaUrl(p.url) })).filter((p) => p.safe);
   return (
     <Section id="gallery">
-      <Title embedded={embedded} field="gallery.title">{textOr(doc.gallery.title, t.galleryTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="gallery.title">{textOr(doc.gallery.title, t.galleryTitle)}</Title>
       {photos.length === 0 ? (
         <p style={{ ...mutedStyle, border: "1px solid var(--inv-accent)", borderRadius: "2cqw", padding: "12cqw 4cqw" }}>{t.photosPlaceholder}</p>
       ) : (
@@ -313,7 +322,7 @@ export function Dresscode({ doc, t, embedded }: SectionContext) {
   const d = doc.dresscode;
   return (
     <Section id="dresscode" surface>
-      <Title embedded={embedded} field="dresscode.title">{textOr(d.title, t.dresscodeTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="dresscode.title">{textOr(d.title, t.dresscodeTitle)}</Title>
       {d.intro.trim() && <p style={bodyStyle}>{d.intro}</p>}
       {d.men.trim() && (
         <p style={bodyStyle}>
@@ -346,7 +355,7 @@ export function Gifts({ doc, t, embedded }: SectionContext) {
   const accounts = visibleBankAccounts(doc);
   return (
     <Section id="gifts">
-      <Title embedded={embedded} field="gifts.title">{textOr(g.title, t.giftsTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="gifts.title">{textOr(g.title, t.giftsTitle)}</Title>
       <p style={bodyStyle} dangerouslySetInnerHTML={{ __html: renderMarkdownLite(textOr(g.text, t.giftsText)) }} />
       {/* BL-1.9: la caja bancaria solo aparece con IBAN o alias */}
       {accounts.length > 0 && (
@@ -390,7 +399,7 @@ export function Calendar({ doc, t, embedded }: SectionContext) {
   const place = calendarLocation(doc);
   return (
     <Section id="calendar" surface>
-      <Title embedded={embedded} field="calendar.title">{textOr(c.title, t.calendarTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="calendar.title">{textOr(c.title, t.calendarTitle)}</Title>
       {c.intro.trim() && <p style={bodyStyle}>{c.intro}</p>}
       <p style={bodyStyle}>
         {doc.event.date ? formatEventDate(doc.event.date, doc.lang) : t.dateToBeConfirmed}
@@ -406,7 +415,7 @@ export function Rsvp({ doc, t, embedded }: SectionContext) {
   const r = doc.rsvp;
   return (
     <Section id="rsvp">
-      <Title embedded={embedded} field="rsvp.title">{textOr(r.title, t.rsvpTitle)}</Title>
+      <Title doc={doc} embedded={embedded} field="rsvp.title">{textOr(r.title, t.rsvpTitle)}</Title>
       <p style={bodyStyle}>{textOr(r.subtitle, t.rsvpSubtitle)}</p>
       {r.deadlineText.trim() && <p style={mutedStyle}>{r.deadlineText}</p>}
       <PublishedOnlyNote text={t.activeWhenPublished} />

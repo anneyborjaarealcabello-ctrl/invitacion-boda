@@ -3,6 +3,7 @@
 > Fecha: 19/10/2026 · Fuente: los 10 documentos de `especificacion_matrimonio_pro/`.
 > Leyenda de evidencia heredada: **[V]** verificada · **[O]** observada · **[I]** inferida · **[NA]** no accesible · **[P]** propuesta original nuestra (no existe evidencia en el producto de referencia).
 > Nombre de producto: **pendiente** (ver §9). En código se usa el nombre provisional `invitaciones`.
+> **Actualización 19/10/2026:** el propietario aprobó un roadmap revisado como base de planificación (ver §6 bis y §9 bis). La matriz original de §6 y las decisiones de §9 se conservan sin cambios para mantener la trazabilidad.
 
 ---
 
@@ -151,6 +152,44 @@ Tablas MVP: `Couple`, `User/Account/Session/VerificationToken`, `Template`, `Inv
 
 Nota: i18n se prepara desde la fase 1 (rutas `[locale]`, mensajes en JSON) para no reescribir textos en la fase 11.
 
+## 6 bis. Roadmap aprobado (19/10/2026)
+
+Aprobado por el propietario **como base de planificación**, con condiciones. Detalle y motivos en `docs/ROADMAP_REVISADO_PROPUESTA.md`; decisiones en `docs/DECISIONES_PRODUCTO_PENDIENTES.md`. La matriz de §6 sigue siendo la referencia de qué funcionalidades contiene cada fase; aquí cambia el **orden** y algunas fases se **dividen con sufijos** (no se renumera).
+
+### Condiciones de la aprobación
+
+| # | Condición | Efecto |
+|---|---|---|
+| 1 | Numeración original, divisiones con sufijo | 7a/7b, 9a/9b/9c, 10a/10b, 12a/12b |
+| 2 | Publicación y RSVP antes de pagos | 8 + 7a y 9a/9b antes de 7b |
+| 3 | Beta gratuita con requisitos de seguridad y producción obligatorios | 12a bloquea la apertura de la beta |
+| 4 | Invitaciones publicadas en la beta: hasta la boda + 90 días, condiciones comunicadas antes | Cada publicación registra su origen (`beta`) desde la Fase 8 |
+| 5 | Invitados individuales, grupos y hogares/familias | Fase 9a modela invitado, grupo y hogar |
+| 6 | RSVP con invitados registrados **y** con enlace general, con privacidad y antiabuso | Fase 9b: enlace general + enlaces personales por invitado/hogar (adelanta parte de F-129/F-147) |
+| 7 | Regalos y recordatorios automáticos fuera de la beta inicial | 9c y recordatorios automáticos después de la beta |
+| 8 | Catálogo visual en paralelo al editor | Trabajo D-6 en paralelo a la Fase 4 (`docs/PLAN_MEJORA_CATALOGO.md`) |
+| 9 | Soporte técnico multi-idioma; beta inicial en español | Se mantiene next-intl es/en y `doc.lang`; textos de la beta revisados solo en español |
+| 10 | Cambiar de plantilla sin perder datos | RF-03 pasa a criterio de aceptación explícito en editor y publicación |
+
+### Orden aprobado
+
+| Orden | Fase | Contenido (ids de §6) | Hito |
+|---|---|---|---|
+| 1 | 4 | Editor (F-040, F-043, F-045, F-053, F-061, F-062, F-064; F-041/F-042 según diseño técnico) | — |
+| 2 | 5 | Secciones (F-044, F-052, F-064–F-069, F-073, F-076, F-079, F-080) | — |
+| 3 | 6 (núcleo) | Guardado en servidor, historial, vista previa compartible (F-050, F-051, F-091) | — |
+| 4 | 8 + 7a | Invitación pública y publicación sin pago (F-120–F-123, F-128, F-132; F-104 sin pago) + compartir | Crear → publicar → compartir |
+| 5 | 9a | Invitados, grupos y hogares; alta manual, CSV, duplicados | — |
+| 6 | 9b | RSVP (F-127) con enlace general y enlaces personales | Bucle completo |
+| 7 | 10a | Panel de respuestas (F-140–F-142, F-151) | MVP funcional |
+| 8 | 12a | Puerta de producción (privacidad, retención, correo, rate limit distribuido, almacenamiento, revisión externa, CI) | Requisito de la beta |
+| 9 | — | **Beta gratuita** | Validación |
+| 10 | 7b | Pagos (F-100, F-101, F-103) y marca de agua (F-090) | MVP comercial |
+| 11 | 9c | Regalos (F-124, F-125) | MVP comercial |
+| 12 | 10b | Avanzadas (recordatorios, F-146, F-149, F-150, F-144…) | Posterior |
+| 13 | 11 | it, pt-BR, idioma por invitado | Posterior |
+| 14 | 12b | Optimización y despliegue final | Continuo |
+
 ## 7. MVP
 
 Incluido:
@@ -199,6 +238,26 @@ Excluido del MVP (post-MVP, ya planificado): PayPal/MercadoPago y mercados AR/BR
 | D-10 | Cuentas externas (Stripe test, Resend, R2, Vercel) | Solo cuando llegue su fase (7–12); el código usará adaptadores locales hasta entonces |
 | D-11 | Repositorio Git y remoto (GitHub privado) | `git init` local ya; remoto cuando quieras CI |
 | D-12 | ¿Generalizar a otros eventos (`eventType`)? | No en MVP; dejar el modelo preparado |
+
+## 9 bis. Estado de las decisiones (19/10/2026)
+
+La tabla de §9 se conserva como registro original. Estado actual (detalle en `docs/DECISIONES_PRODUCTO_PENDIENTES.md`):
+
+| # | Estado | Nota |
+|---|---|---|
+| D-1 | Resuelta | Node 22, Git, pnpm instalados |
+| D-2 | Resuelta | `embedded-postgres` |
+| D-3 | Abierta | Requisito de la beta abierta (nombre, dominio, entidad legal, remitente) |
+| D-4 | Provisional | Debe cerrarse antes de 7b |
+| D-5 | Abierta | No se fijan precios en la beta |
+| D-6 | Provisional (4×2) | Mejora en paralelo a la Fase 4 (condición 8) |
+| D-7 | Provisional | Restringir `youtubeUrl` a YouTube en la Fase 5 |
+| D-8 | Provisional | Revisar en 12a (retención) |
+| D-9 | Provisional | — |
+| D-10 | Abierta | Interfaces con adaptadores locales hasta 12a |
+| D-11 | Abierta | Antes de 12a |
+| D-12 | Abierta, fuera del MVP | — |
+| Beta | **Aprobada** con condiciones (§6 bis) | Publicaciones de la beta: boda + 90 días |
 
 ## 10. Orden de implementación (Fase 1 detallada)
 

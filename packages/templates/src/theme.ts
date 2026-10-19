@@ -52,6 +52,31 @@ export function themeCssVars(theme: ResolvedTheme): Record<string, string> {
   };
 }
 
+/** Contraste mínimo del texto (WCAG AA), el mismo que exigen las pruebas del catálogo. */
+export const MIN_TEXT_CONTRAST = 4.5;
+
+export interface ContrastIssue {
+  token: "title" | "text";
+  against: "background" | "surface";
+  ratio: number;
+}
+
+/**
+ * Pares de contraste que no cumplen AA con la paleta resultante (plantilla + ajustes del doc).
+ * Vacío = legible. Lo usan el editor (antes de aplicar) y el servidor (al guardar), §11.
+ */
+export function contrastIssues(templateId: string, paletteId: string, docTheme: DocTheme = {}): ContrastIssue[] | null {
+  const theme = resolveTheme(templateId, paletteId, docTheme);
+  if (!theme) return null;
+  const issues: ContrastIssue[] = [];
+  for (const token of ["title", "text"] as const)
+    for (const against of ["background", "surface"] as const) {
+      const ratio = contrastRatio(theme.tokens[token], theme.tokens[against]);
+      if (ratio < MIN_TEXT_CONTRAST) issues.push({ token, against, ratio });
+    }
+  return issues;
+}
+
 /** Contraste WCAG entre dos colores hex (#RRGGBB) — para validar paletas (UI_UX_SPEC §8). */
 export function contrastRatio(a: string, b: string): number {
   const lum = (hex: string) => {

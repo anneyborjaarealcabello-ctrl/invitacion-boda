@@ -37,6 +37,24 @@ Pruebas: `pnpm test` (unitarias) · `pnpm test:int` (integración, requiere `db:
 
 `.env` en la raíz con secretos aleatorios, ignorado por Git (`.env.example` documenta las variables). Datos de la BD en `packages/db/.dev-pgdata/` (ignorado).
 
+### Verificaciones ejecutadas (19/10/2026, cierre de la Fase 4 — repetidas completas justo antes del commit; base `cca3d3a`)
+
+| Comando | Resultado |
+|---|---|
+| `pnpm lint` | ✅ 4/4 paquetes, 0 errores, 0 avisos |
+| `pnpm typecheck` | ✅ 4/4 paquetes |
+| `pnpm test` | ✅ 292 pruebas (77 template-engine + 35 templates + 180 web) |
+| Cobertura `history.ts` (E-2) | ✅ 100 % sentencias, ramas, funciones y líneas (`@vitest/coverage-v8`) |
+| Cobertura `autosave.ts` | 97,9 % líneas · 84,3 % ramas |
+| `pnpm test:int` | ✅ 53 pruebas (5 BD + 48 web: acceso por clave/cookie/sesión, puntos de control, conflictos, fotos) |
+| `pnpm test:e2e` (Playwright + Edge) | ✅ **104 pruebas** (52 escenarios × escritorio y móvil), 0 clics forzados |
+| `pnpm build` | ✅ código de salida 0 ⚠ respaldo WASM (INC-1). `/editar/[slug]`: 14,2 kB propios, 161 kB JS inicial |
+| `audit:a11y:editor` (axe-core, WCAG 2.1 A/AA) | ✅ 0 infracciones en 28 auditorías (editor, 8 hojas, descarte, contraste, conflicto; escritorio y móvil) |
+| `perf:editor` (RF-04, Pixel 7, CPU ×4, 20 cambios) | ✅ mediana 25 ms · p95 40 ms · máx. 53 ms (límite: 300 ms) |
+| Lighthouse 13.5.0 `/editar` | ✅ móvil 95 / 100 / 100 · escritorio 100 / 100 / 100 (rend. / accesib. / buenas prácticas) · 0 terceros |
+| Migraciones | ✅ ninguna nueva; `schema.prisma` sin cambios |
+| Prueba aislada de `sharp` (paso 4.0) | ✅ 0.34.5 nativo carga (también desde la ruta del proyecto); WASM no necesario |
+
 ### Verificaciones ejecutadas (19/10/2026, auditoría de la Fase 3 — sin commit, base `99232bf`)
 
 | Comando | Resultado |
@@ -224,6 +242,68 @@ Informe: [docs/AUDITORIA_COMPETITIVA_FASE3.md](docs/AUDITORIA_COMPETITIVA_FASE3.
 Resultados: lint/tipos 4/4 · 200 unitarias · 37 integración · **62 e2e** · axe 0 · Lighthouse `/crear` 97/100 (rend.), 100 (accesibilidad y buenas prácticas).
 Contrapartida: el marco compacto recorta la portada en la propuesta (se ve desplazando dentro del marco).
 
+## Fase 4 · Editor — ✅ (confirmada en el commit de cierre de la Fase 4)
+
+Diseño aprobado: `docs/DISENO_TECNICO_FASE4.md` (C-3, C-4, E-1, E-2, E-4, E-5 y E-3 modificada con autoguardado).
+
+| Módulo | Estado | Pruebas |
+|---|---|---|
+| 4.0 Prueba aislada de `sharp` | ✅ | Script fuera del repo: WebP 1600 px en ~0,6 s para 12 MP, sin EXIF/GPS, rotación EXIF, rechazo > 40 MP y de no imágenes |
+| 4.1 Acceso: cookie de edición (§9.1), `resolveEditAccess`, `Origin`, límite de cuerpo 256 kB, límites de lectura/escritura, `saveKind` y puntos de control | ✅ | 12 unitarias cookie · 3 origen · 8 integración acceso · 3 integración puntos de control |
+| 4.2 `history.ts`, reducer, registro de campos; nombres y conector con `data-field` propio; formato escalado sobre el tamaño base | ✅ | 13 historial (100 % ramas, 10 000 operaciones contra modelo) · 15 reducer · 15 registro ↔ renderizador (8 diseños) · 3 renderizador |
+| 4.3 Ruta `/editar/[slug]`, arranque, diseño móvil/escritorio, vista en vivo, tocar para editar, hojas, "atrás" del sistema | ✅ | e2e acceso, foco, móvil 375×667, teclado |
+| 4.4 Hojas Portada, Saludo, Ceremonia, Celebración, Programa + barra de formato | ✅ | AT-06 (adaptada a C-3), AT-07, validación, programa |
+| 4.5 Diseño, Colores (AA), Tipografía + validación de estilo en servidor (§11) | ✅ | AT-05, AT-09 (parte global), tipografía · 4 unitarias de servidor |
+| 4.6 Autoguardado, indicador, Guardar, copia local, conflictos, detección temprana, accesos desde wizard y panel | ✅ | 15 unitarias autoguardado · 4 copia local · e2e sin conexión, 429, 409 (ambas opciones), detección temprana, recuperación, wizard → editor, panel → editor, inglés |
+| 4.7 Foto de portada: subida, procesado, propiedad, cuota, limpieza, `/uploads` local | ✅ | 5 unitarias imagen · 3 almacenamiento · 5 integración · e2e AT-10 (parte foto) y API |
+| 4.8 Regresión completa, axe, RF-04, Lighthouse, documentación | ✅ | Tabla de verificaciones |
+
+### Criterios de aceptación (DISENO_TECNICO_FASE4 §14)
+
+| # | Criterio | Estado |
+|---|---|---|
+| 1 | AT-05, AT-06 (adaptada), AT-07, AT-09 (global), AT-10 (foto) en escritorio y móvil | ✅ |
+| 2 | RF-04: mediana < 300 ms, p95 < 500 ms | ✅ 25 / 40 ms |
+| 3 | Cancelar no deja rastro; Aplicar = un paso | ✅ |
+| 4 | Cambiar de diseño conserva el contenido (todo el catálogo) | ✅ |
+| 5 | Nada que el servidor rechace se aplica desde la UI | ✅ mismo esquema + validación de estilo y fotos en servidor |
+| 6 | Ninguna clave/cookie legible por JS en almacenamiento, URL ni HTML | ✅ e2e comprueba `document.cookie`, `localStorage` y URL |
+| 7 | `Origin` ajeno → 403; pareja ajena → 403 | ✅ |
+| 8 | Autoguardado sin acción; "Guardado" solo con confirmación del servidor | ✅ |
+| 9 | Conflictos: nunca se sobrescribe sin decisión; ninguna opción pierde datos sin rastro | ✅ (ver nota de "Usar la versión del otro") |
+| 10 | Filas de versión acotadas | ✅ 100 autoguardados ⇒ 0 filas nuevas |
+| 11 | Cookie conforme a §9.1 | ✅ |
+| 12 | Historial conforme a §4.5 | ✅ |
+| 13 | Fotos sin EXIF/GPS, tipos falsos rechazados, sin URL externas | ✅ |
+| 14 | axe 0; teclado; foco gestionado | ✅ |
+| 15 | Todo en verde, sin clics forzados ni pausas fijas | ✅ |
+| 16 | Este documento actualizado | ✅ |
+
+Pendiente por diseño (otras fases): AT-08 (secciones), música y estilo por sección de AT-09, vídeo de AT-10 (post-MVP), AT-12/AT-13 (vista previa, Fase 6).
+
+### Decisiones técnicas de la Fase 4 (diferencias con el diseño, documentadas)
+
+- **Origen (CSRF):** `Origin` es obligatorio con credenciales ambientales (cookie, sesión del panel); con `Authorization: EditKey` no, porque una cabecera propia no se puede enviar desde otro sitio sin CORS. Si llega `Origin` ajeno, siempre 403.
+- **"Usar la versión del otro dispositivo"** se adopta como un paso de historial: **Deshacer** recupera la versión de este dispositivo (en lugar de una copia local aparte). Si se recarga la página antes, esa versión ya no se puede recuperar desde la interfaz (sí queda en el servidor la que se usó).
+- **La vista previa nunca muestra colores por debajo de AA:** mientras la hoja tiene una combinación ilegible, la vista mantiene los colores aplicados y la hoja explica el motivo (hallado por axe).
+- **Formato de los nombres:** se aplica a los dos nombres juntos (`couple.names`); tocar un nombre abre su propio campo.
+- **Almacenamiento local** en `apps/web/.dev-storage/uploads/` (ya ignorado por git), no en `.dev-uploads/` como decía el diseño.
+- **Enlaces de edición** ahora apuntan a `/editar/<slug>#k=`; los antiguos `/crear?i=…#k=` redirigen al editor. El wizard ya no carga borradores del servidor desde enlaces.
+- **Dependencias nuevas:** `sharp` 0.34.5 (producción) y `@vitest/coverage-v8` 3.2.7 (desarrollo).
+- **Límites:** lecturas 240/10 min por IP; escrituras 120/10 min por IP y por invitación; sesiones de edición 20/10 min por IP; subidas 30/10 min por IP y por invitación; 30 archivos por invitación.
+
+### Errores encontrados y corregidos durante la Fase 4
+
+| # | Defecto | Detectado por | Corrección |
+|---|---|---|---|
+| F4-1 | Tras cerrar una hoja con "atrás", la siguiente hoja se cerraba sola (contador de cierre compartido) | Revisión al depurar e2e | La hoja solo atiende peticiones posteriores a su apertura |
+| F4-2 | El foco no volvía al botón de origen al cerrar la hoja (escritorio: el panel sustituye a la lista) | e2e | Foco tras el repintado al botón equivalente (mismo `data-testid`) |
+| F4-3 | Botones A−/A+ con `aria-label` distinto del texto visible (WCAG 2.5.3) | axe | Texto oculto para lectores en lugar de `aria-label` |
+| F4-4 | La vista mostraba colores ilegibles mientras se probaban | axe | Ver decisión "la vista previa nunca muestra colores por debajo de AA" |
+| F4-5 | `heading-order` (h1 → h3) en el editor | Lighthouse | `h2` (oculto visualmente) para la vista previa |
+| F4-6 | La prueba "panel → Editar" agotaba el límite de enlaces mágicos de la pareja de desarrollo compartida | e2e completa | La prueba crea y verifica su propia pareja |
+| F4-7 | `npm init -y` se ejecutó por error en la raíz del proyecto durante el paso 4.0 (la ruta temporal superaba 260 caracteres) | Revisión de `git status` | `package.json` restaurado con `git checkout`; la prueba se hizo en `%TEMP%\inv-sharp-spike` |
+
 ## Incidencias conocidas
 
 | # | Incidencia | Impacto | Estado |
@@ -244,6 +324,12 @@ Contrapartida: el marco compacto recorta la portada en la propuesta (se ve despl
 | INC-14 | ~~Rendimiento sin medir~~ | — | ✅ Resuelta: Lighthouse y presupuesto en "Auditoría de la Fase 3" |
 | INC-16 | El presupuesto de rendimiento y axe se ejecutan a mano (scripts), no en CI | Una regresión podría pasar inadvertida hasta la siguiente medición | Integrar en CI cuando exista remoto (D-11) |
 | INC-15 | `/crear` se renderiza en cada petición (consulta del catálogo publicado a la BD) | Una consulta ligera por visita | Cachear el catálogo publicado si el tráfico lo requiere |
+| INC-17 | Solo hay almacenamiento local de fotos (`getStorage` falla en producción) | Sin fotos en producción hasta 12a | Proveedor S3-compatible en la puerta de producción (D-10) |
+| INC-18 | Antes de publicar, la foto es accesible con su URL no adivinable (sin control de acceso) | Bajo (128 bits, `noindex`) | Mencionarlo en la política de privacidad (12a) |
+| INC-19 | El editor no entra en la caché de ida y vuelta del navegador (bf-cache: `no-store` y manejadores de salida) | Volver atrás recarga el editor | Aceptable; revisar si molesta en pruebas con usuarios |
+| INC-20 | LCP móvil del editor 2,7 s (simulado): el contenido se carga en el cliente tras canjear la sesión | Solo el editor (RNF-01 aplica a la invitación pública) | Valorar precarga en servidor con la sesión del panel |
+| INC-21 | Sin pruebas en WebKit/Safari ni en navegadores integrados (WhatsApp/Instagram); HEIC no admitido | Posibles diferencias con cookies, `<dialog>` e historial | Prueba manual en dispositivos antes de la beta |
+| INC-22 | Las e2e dejan borradores `e2e-*` y fotos en `.dev-storage/` | Solo datos de desarrollo | Igual que INC-6: limpieza al montar CI con BD efímera |
 
 ## Fases
 
@@ -252,7 +338,7 @@ Contrapartida: el marco compacto recorta la portada en la propuesta (se ve despl
 | 1 · Configuración, arquitectura, auth, BD | ✅ | Ver arriba |
 | 2 · Creación inicial | ✅ | Ver arriba |
 | 3 · Catálogo y sistema de diseño | ✅ | Auditada (sin commit). Catálogo provisional 4×2: el definitivo depende de D-6 |
-| 4 · Editor visual | ⬜ | |
+| 4 · Editor visual | ✅ | Confirmada (commit de cierre). Incluye autoguardado (E-3) y foto de portada (C-4); ver "Fase 4" |
 | 5 · Secciones dinámicas | ⬜ | Reglas de secciones ya probadas en el motor |
 | 6 · Guardado, historial, vista previa | ⬜ | |
 | 7 · Publicación y pagos | ⬜ | |
@@ -261,6 +347,8 @@ Contrapartida: el marco compacto recorta la portada en la propuesta (se ve despl
 | 10 · Panel y avanzadas | 🟡 | Login, resumen y aislamiento hechos en Fase 1 |
 | 11 · Internacionalización | 🟡 | es/en con paridad de claves probada |
 | 12 · Pruebas, optimización, despliegue | ⬜ | |
+
+**Orden aprobado el 19/10/2026** (base de planificación, `docs/ARQUITECTURA_Y_PLAN.md` §6 bis): 4 → 5 → 6 (núcleo) → 8 + 7a → 9a → 9b → 10a → 12a → beta → 7b → 9c → 10b → 11 → 12b. La numeración no cambia; las divisiones llevan sufijo. Diseño técnico de la Fase 4 en `docs/DISENO_TECNICO_FASE4.md` (aprobado, implementado y confirmado).
 
 ## Decisiones técnicas tomadas
 

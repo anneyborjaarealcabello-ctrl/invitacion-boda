@@ -46,7 +46,8 @@
     "children": "Children",
     "notAttending": "Not attending",
     "forbiddenTitle": "No access",
-    "forbiddenText": "This invitation belongs to another account."
+    "forbiddenText": "This invitation belongs to another account.",
+    "edit": "Edit invitation"
   },
   "emails": {
     "magicLink": {
@@ -75,7 +76,8 @@
     "RATE_LIMITED": "Too many attempts. Please try again shortly.",
     "INTERNAL": "Something went wrong. Please try again.",
     "DUPLICATE": "This draft was already saved.",
-    "NETWORK": "No connection. Check it and try again."
+    "NETWORK": "No connection. Check it and try again.",
+    "PAYLOAD_TOO_LARGE": "The invitation is too large to save."
   },
   "fields": {
     "required": "This field is required.",
@@ -90,7 +92,8 @@
     "e164": "Enter the number with country code, e.g. +14155550123.",
     "max_questions": "Up to 6 questions.",
     "timezone": "Choose a valid time zone.",
-    "invalid_style": "Choose a layout and palette from the catalog."
+    "invalid_style": "Choose a layout and palette from the catalog.",
+    "invalid": "Please check this field."
   },
   "wizard": {
     "title": "Create your invitation",
@@ -143,7 +146,9 @@
       "keyLost": "To save changes to a saved draft, open the private edit link from your email again.",
       "summary": "Summary",
       "policyLink": "Privacy policy",
-      "legalPending": "Development environment: the privacy policy is not published yet (F-165). Do not enter real personal data."
+      "legalPending": "Development environment: the privacy policy is not published yet (F-165). Do not enter real personal data.",
+      "continueEditing": "Keep editing the invitation",
+      "continueFailed": "We couldn't open the editor. Use the link in your email or sign in to your dashboard."
     },
     "resume": {
       "title": "We found the invitation for {names} you were working on",
@@ -224,5 +229,182 @@
     "lila": "Lilac",
     "crema": "Cream",
     "negro": "Black"
+  },
+  "editor": {
+    "pageTitle": "Edit the invitation",
+    "title": "Invitation editor for {names}",
+    "panel": "Your dashboard",
+    "undo": "Undo",
+    "redo": "Redo",
+    "tapHint": "Tap any text in the invitation to edit it.",
+    "previewLabel": "Invitation preview (tap a text to edit it)",
+    "readOnly": "This invitation has expired or been suspended: you can view it but not edit it.",
+    "markdownHint": "You can use **bold** and _italics_.",
+    "save": {
+      "button": "Save",
+      "savedNow": "Saved",
+      "savedAgo": "Saved · {minutes} min ago",
+      "pending": "Unsaved changes",
+      "saving": "Saving…",
+      "offline": "Offline · saved on this device only",
+      "rateLimited": "Too many saves in a row · retrying in a few seconds",
+      "error": "Couldn't save",
+      "invalid": "Some details need checking before saving",
+      "conflict": "Changed on another device",
+      "expired": "Your editing session has expired · your changes are still on this device",
+      "readOnly": "Read only",
+      "retry": "Retry",
+      "review": "Review",
+      "resolve": "Resolve",
+      "reenter": "Sign in again"
+    },
+    "sheet": {
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "discardQuestion": "Discard the changes to this section?",
+      "discard": "Discard",
+      "keepEditing": "Keep editing"
+    },
+    "sheets": {
+      "hero": "Cover",
+      "greeting": "Greeting",
+      "ceremony": "Ceremony",
+      "party": "Celebration",
+      "schedule": "Schedule",
+      "design": "Design",
+      "colors": "Colours",
+      "typography": "Typography"
+    },
+    "menu": {
+      "label": "Invitation sections",
+      "title": "Sections",
+      "moreSoon": "The other sections (countdown, gallery, gifts, RSVP…) will be editable in the next phase.",
+      "style": "Style",
+      "leaveDevice": "Stop editing on this device",
+      "close": "Close"
+    },
+    "notices": {
+      "colorsReset": "The new design's colours were restored so the text stays readable. You can undo this.",
+      "updatedFromServer": "Changes made on another device were loaded. You can undo this.",
+      "otherTab": "This invitation is open in another tab. To avoid conflicts, edit in just one.",
+      "sessionEnded": "Editing on this device has ended.",
+      "dismiss": "Got it"
+    },
+    "conflict": {
+      "title": "Changed on another device",
+      "text": "While you were editing here, other changes were saved from another device or tab. Choose which version to keep.",
+      "useOther": "Use the other device's version",
+      "useOtherHint": "Your changes here aren't lost: you can get them back with Undo.",
+      "keepMine": "Keep my changes",
+      "keepMineHint": "They're saved on top. The other version stays in the history.",
+      "later": "Decide later"
+    },
+    "boot": {
+      "loading": "Opening the editor…",
+      "noAccessTitle": "We can't open the editor",
+      "noAccess": "Open the editing link in your email or sign in to your dashboard.",
+      "forbidden": "This invitation belongs to another account.",
+      "notFound": "We couldn't find this invitation or the link isn't valid.",
+      "error": "Something went wrong opening the editor. Please try again in a moment.",
+      "goAccess": "Go to my dashboard",
+      "recoverTitle": "You have unsaved changes",
+      "recoverText": "This device has changes from {when} that didn't reach the server. Do you want to recover them?",
+      "recoverStale": "Newer changes were saved afterwards from another device. If you recover these, they'll be saved on top (the other version stays in the history).",
+      "recover": "Recover my changes",
+      "discard": "Discard them"
+    },
+    "fields": {
+      "name1": "Name 1",
+      "name2": "Name 2",
+      "names": "names",
+      "connector": "Word between the names",
+      "connectorHint": "Empty = “&”.",
+      "monogram": "Initials (monogram)",
+      "monogramHint": "Empty = worked out from the names.",
+      "tagline": "Top line",
+      "dateText": "Date as shown",
+      "place": "Place",
+      "photo": "Cover photo",
+      "sectionTitle": "Section title",
+      "greetingText": "Greeting text",
+      "time": "Time",
+      "venue": "Venue name",
+      "address": "Address",
+      "mapsQuery": "Map search",
+      "mapsQueryHint": "Empty = venue and address are used.",
+      "mapButton": "Map button text",
+      "hideMap": "Hide the map button",
+      "note": "Note",
+      "scheduleItems": "Moments of the day"
+    },
+    "format": {
+      "label": "Formatting for {field}",
+      "bold": "Bold",
+      "italic": "Italic",
+      "smaller": "Smaller text",
+      "bigger": "Bigger text",
+      "size": "Size {value} %",
+      "align_left": "Align left",
+      "align_center": "Centre",
+      "align_right": "Align right",
+      "reset": "Clear formatting"
+    },
+    "schedule": {
+      "legend": "Moments of the day",
+      "empty": "No moments yet. Add the first one.",
+      "time": "Time",
+      "label": "What happens",
+      "up": "Move moment {n} up",
+      "down": "Move moment {n} down",
+      "remove": "Remove #{n}",
+      "add": "Add moment",
+      "max": "Up to {max} moments."
+    },
+    "design": {
+      "intro": "Choose another design: everything you wrote is kept.",
+      "selected": "chosen",
+      "keepsContent": "Changing the design doesn't delete any text or photo."
+    },
+    "colors": {
+      "palettes": "Design palettes",
+      "custom": "Adjust colours",
+      "customHint": "Text must stay readable: a colour without enough contrast can't be applied.",
+      "accentHint": "Ornaments and borders only.",
+      "resetToken": "Reset",
+      "resetAll": "Restore the design's colours",
+      "lowContrast": "The {token} colour isn't readable on the {against} (contrast {ratio}:1; minimum 4.5:1). Choose a higher-contrast colour.",
+      "tokens": {
+        "background": "background",
+        "surface": "card background",
+        "title": "headings",
+        "text": "text",
+        "accent": "ornaments"
+      }
+    },
+    "typography": {
+      "title": "Heading font",
+      "body": "Text font",
+      "sample": "We'd be so happy to have you with us.",
+      "templateDefault": "design default"
+    },
+    "photo": {
+      "label": "Cover photo",
+      "none": "No photo. The cover looks just as good without one.",
+      "upload": "Upload photo",
+      "replace": "Change photo",
+      "remove": "Remove photo",
+      "uploading": "Uploading and optimising the photo…",
+      "focusHint": "Tap or drag on the photo (or use the arrow keys) to choose which part shows.",
+      "focusValue": "Framing: {x} % horizontal, {y} % vertical",
+      "privacy": "The photo is stored optimised and without location or camera data.",
+      "errors": {
+        "type": "Only JPG, PNG or WebP photos are accepted.",
+        "size": "The photo must be 10 MB or less.",
+        "dimensions": "The photo is too large (up to 8000 px per side).",
+        "quota": "This invitation already has too many stored photos. Remove one and try again later.",
+        "network": "You're offline. Please try again.",
+        "generic": "The photo couldn't be uploaded. Try another one."
+      }
+    }
   }
 }

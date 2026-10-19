@@ -194,6 +194,8 @@ export function SaveStep(props: {
   privacyPolicyUrl: string | null;
   outcome: SaveOutcome | null;
   onSave: (c: { email: string; privacy: boolean }) => Promise<void>;
+  /** Abre el editor (Fase 4) con la clave en memoria; false si no fue posible */
+  onContinueEditing: () => Promise<boolean>;
   onClearOutcome: () => void;
 }) {
   const t = useTranslations("wizard.save");
@@ -204,6 +206,7 @@ export function SaveStep(props: {
   // Sin casilla de marketing hasta que existan marca y política (D-3, F-165)
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
+  const [continueFailed, setContinueFailed] = useState(false);
   const { state, outcome } = props;
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -236,7 +239,25 @@ export function SaveStep(props: {
             <code className="block break-all rounded-field bg-surface-2 p-3 text-sm">{outcome.editUrl}</code>
           </div>
         )}
-        <div className="text-center">
+        <div className="flex flex-col items-center gap-4">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              const ok = await props.onContinueEditing();
+              setBusy(false);
+              setContinueFailed(!ok);
+            }}
+            className="h-12 w-full rounded-full bg-primary px-6 font-semibold text-white hover:bg-primary-strong disabled:bg-primary-muted"
+          >
+            {t("continueEditing")}
+          </button>
+          {continueFailed && (
+            <p role="alert" className="text-center text-sm text-danger">
+              {t("continueFailed")}
+            </p>
+          )}
           <Link href="/acceso" className="font-semibold text-primary underline underline-offset-4">
             {t("goPanel")}
           </Link>

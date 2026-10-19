@@ -10,8 +10,9 @@ import { eventDateBounds } from "@inv/template-engine";
 import { TEMPLATES } from "@inv/templates";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import { createDraft, loadServerDraft, newClientRef, readEditLink, updateServerDraft } from "./api";
+import { localePath, useRouter } from "@/i18n/navigation";
+import { startEditSession } from "../editor/api";
+import { createDraft, newClientRef, readEditLink, updateServerDraft } from "./api";
 import { browserStorage, clearDraft, hasMeaningfulContent, loadDraft, saveDraft } from "./draft";
 import { GalleryStep, RevealStep } from "./design";
 import { DateStep, NamesStep, SaveStep, StyleStep, type SaveOutcome } from "./steps";
@@ -27,7 +28,7 @@ import {
   type WizardState,
 } from "./wizard";
 
-type Phase = "booting" | "resume" | "editing" | "loadingServer" | "serverNotFound";
+type Phase = "booting" | "resume" | "editing" | "loadingServer";
 
 function browserTimeZone(): string | undefined {
   try {
@@ -50,6 +51,7 @@ export function CreateWizard({
 }) {
   const t = useTranslations("wizard");
   const tf = useTranslations("fields");
+  const router = useRouter();
   const [state, dispatch] = useReducer(wizardReducer, undefined, () =>
     initialWizardState({ clientRef: "00000000-0000-4000-8000-000000000000" }),
   );
@@ -66,25 +68,10 @@ export function CreateWizard({
   useEffect(() => {
     const link = readEditLink(window.location);
     if (link) {
-      // La clave sale de la barra de direcciones en cuanto se lee (no queda en el historial)
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      // Enlaces anteriores a la Fase 4 (/crear?i=<slug>#k=): se abren en el editor. La clave
+      // solo viaja en el fragmento y el editor la retira de la barra de direcciones.
       setPhase("loadingServer");
-      void loadServerDraft(link.slug, link.editKey).then((r) => {
-        if (!r.ok) {
-          setPhase("serverNotFound");
-          return;
-        }
-        editKeyRef.current = link.editKey;
-        dispatch({ type: "restore", state: initialWizardState({ timezone: browserTimeZone(), clientRef: newClientRef() }) });
-        dispatch({
-          type: "loadServer",
-          doc: r.data.doc,
-          templateId: r.data.templateId,
-          paletteId: r.data.paletteId,
-          server: { slug: r.data.slug, version: r.data.version },
-        });
-        setPhase("editing");
-      });
+      window.location.replace(`${localePath(locale, `/editar/${encodeURIComponent(link.slug)}`)}#k=${link.editKey}`);
       return;
     }
     const loaded = loadDraft(browserStorage());
@@ -95,7 +82,7 @@ export function CreateWizard({
     }
     dispatch({ type: "restore", state: initialWizardState({ timezone: browserTimeZone(), clientRef: newClientRef() }) });
     setPhase("editing");
-  }, []);
+  }, [locale]);
 
   // Guardado automático local en cada cambio (F-050)
   useEffect(() => {
@@ -171,25 +158,23 @@ export function CreateWizard({
     } else setSaveOutcome({ kind: "error", code: r.error.code, fields: r.error.fields });
   }
 
+  /** "Seguir editando": la clave en memoria se canjea por la sesión de edición; nunca va en la URL. */
+  async function continueEditing(): Promise<boolean> {
+    const key = editKeyRef.current;
+    const slug = state.server?.slug;
+    if (!key || !slug) return false;
+    const r = await startEditSession(slug, key);
+    if (!r.ok) return false;
+    router.push(`/editar/${encodeURIComponent(slug)}`);
+    return true;
+  }
+
   if (phase === "booting" || phase === "loadingServer") {
     return (
       <Shell>
         <p role="status" className="text-center text-ink-muted">
           {phase === "loadingServer" ? t("edit.loading") : "…"}
         </p>
-      </Shell>
-    );
-  }
-
-  if (phase === "serverNotFound") {
-    return (
-      <Shell>
-        <p role="alert" className="mb-6 text-center">{t("edit.notFound")}</p>
-        <div className="text-center">
-          <Link href="/acceso" className="font-semibold text-primary underline underline-offset-4">
-            {t("save.goPanel")}
-          </Link>
-        </div>
       </Shell>
     );
   }
@@ -314,6 +299,7 @@ export function CreateWizard({
             privacyPolicyUrl={privacyPolicyUrl}
             outcome={saveOutcome}
             onSave={save}
+            onContinueEditing={continueEditing}
             onClearOutcome={() => setSaveOutcome(null)}
           />
         )}

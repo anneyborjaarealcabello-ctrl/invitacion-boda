@@ -46,7 +46,8 @@
     "children": "Niños",
     "notAttending": "No asisten",
     "forbiddenTitle": "Sin acceso",
-    "forbiddenText": "Esta invitación pertenece a otra cuenta."
+    "forbiddenText": "Esta invitación pertenece a otra cuenta.",
+    "edit": "Editar invitación"
   },
   "emails": {
     "magicLink": {
@@ -75,7 +76,8 @@
     "RATE_LIMITED": "Demasiados intentos. Prueba en un momento.",
     "INTERNAL": "Algo salió mal. Prueba de nuevo.",
     "DUPLICATE": "Este borrador ya estaba guardado.",
-    "NETWORK": "No hay conexión. Compruébenla e inténtenlo de nuevo."
+    "NETWORK": "No hay conexión. Compruébenla e inténtenlo de nuevo.",
+    "PAYLOAD_TOO_LARGE": "La invitación es demasiado grande para guardarla."
   },
   "fields": {
     "required": "Este campo es obligatorio.",
@@ -90,7 +92,8 @@
     "e164": "Introduce el número con prefijo de país, p. ej. +34600000000.",
     "max_questions": "Máximo 6 preguntas.",
     "timezone": "Elijan una zona horaria válida.",
-    "invalid_style": "Elijan una composición y paleta del catálogo."
+    "invalid_style": "Elijan una composición y paleta del catálogo.",
+    "invalid": "Revisen este campo."
   },
   "wizard": {
     "title": "Creen su invitación",
@@ -143,7 +146,9 @@
       "keyLost": "Para guardar cambios de un borrador guardado, abran de nuevo el enlace privado de edición de su correo.",
       "summary": "Resumen",
       "policyLink": "Política de privacidad",
-      "legalPending": "Entorno de desarrollo: la política de privacidad todavía no está publicada (F-165). No introduzcan datos personales reales."
+      "legalPending": "Entorno de desarrollo: la política de privacidad todavía no está publicada (F-165). No introduzcan datos personales reales.",
+      "continueEditing": "Seguir editando la invitación",
+      "continueFailed": "No pudimos abrir el editor. Usen el enlace de su correo o entren en su panel."
     },
     "resume": {
       "title": "Encontramos la invitación de {names} que estaban armando",
@@ -224,5 +229,182 @@
     "lila": "Lila",
     "crema": "Crema",
     "negro": "Negro"
+  },
+  "editor": {
+    "pageTitle": "Editar la invitación",
+    "title": "Editor de la invitación de {names}",
+    "panel": "Su panel",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "tapHint": "Toquen cualquier texto de la invitación para editarlo.",
+    "previewLabel": "Vista de la invitación (toquen un texto para editarlo)",
+    "readOnly": "Esta invitación está caducada o suspendida: se puede ver, pero no editar.",
+    "markdownHint": "Pueden usar **negrita** y _cursiva_.",
+    "save": {
+      "button": "Guardar",
+      "savedNow": "Guardado",
+      "savedAgo": "Guardado · hace {minutes} min",
+      "pending": "Cambios sin guardar",
+      "saving": "Guardando…",
+      "offline": "Sin conexión · guardado solo en este dispositivo",
+      "rateLimited": "Demasiados guardados seguidos · se reintentará en unos segundos",
+      "error": "No se pudo guardar",
+      "invalid": "Hay datos que revisar antes de guardar",
+      "conflict": "Modificada en otro dispositivo",
+      "expired": "Su sesión de edición ha caducado · sus cambios siguen en este dispositivo",
+      "readOnly": "Solo lectura",
+      "retry": "Reintentar",
+      "review": "Revisar",
+      "resolve": "Resolver",
+      "reenter": "Volver a entrar"
+    },
+    "sheet": {
+      "cancel": "Cancelar",
+      "apply": "Aplicar",
+      "discardQuestion": "¿Descartar los cambios de esta sección?",
+      "discard": "Descartar",
+      "keepEditing": "Seguir editando"
+    },
+    "sheets": {
+      "hero": "Portada",
+      "greeting": "Saludo",
+      "ceremony": "Ceremonia",
+      "party": "Celebración",
+      "schedule": "Programa",
+      "design": "Diseño",
+      "colors": "Colores",
+      "typography": "Tipografía"
+    },
+    "menu": {
+      "label": "Secciones de la invitación",
+      "title": "Secciones",
+      "moreSoon": "El resto de secciones (cuenta atrás, galería, regalos, confirmación…) se podrán editar en la próxima fase.",
+      "style": "Estilo",
+      "leaveDevice": "Salir de la edición en este dispositivo",
+      "close": "Cerrar"
+    },
+    "notices": {
+      "colorsReset": "Se restauraron los colores del nuevo diseño para que el texto se lea bien. Pueden deshacerlo.",
+      "updatedFromServer": "Se cargaron los cambios hechos en otro dispositivo. Pueden deshacerlo.",
+      "otherTab": "Esta invitación está abierta en otra pestaña. Para evitar conflictos, editen solo en una.",
+      "sessionEnded": "Se cerró la edición en este dispositivo.",
+      "dismiss": "Entendido"
+    },
+    "conflict": {
+      "title": "Se modificó en otro dispositivo",
+      "text": "Mientras editaban aquí, se guardaron otros cambios desde otro dispositivo o pestaña. Elijan qué versión conservar.",
+      "useOther": "Usar la versión del otro dispositivo",
+      "useOtherHint": "Sus cambios de aquí no se pierden: pueden recuperarlos con Deshacer.",
+      "keepMine": "Mantener mis cambios",
+      "keepMineHint": "Se guardan encima. La otra versión queda guardada en el historial.",
+      "later": "Decidir más tarde"
+    },
+    "boot": {
+      "loading": "Abriendo el editor…",
+      "noAccessTitle": "No podemos abrir el editor",
+      "noAccess": "Abran el enlace de edición de su correo o entren en su panel.",
+      "forbidden": "Esta invitación pertenece a otra cuenta.",
+      "notFound": "No encontramos esta invitación o el enlace no es válido.",
+      "error": "Algo salió mal al abrir el editor. Prueben de nuevo en un momento.",
+      "goAccess": "Entrar en mi panel",
+      "recoverTitle": "Tienen cambios sin guardar",
+      "recoverText": "En este dispositivo hay cambios del {when} que no llegaron al servidor. ¿Quieren recuperarlos?",
+      "recoverStale": "Después se guardaron cambios más recientes desde otro dispositivo. Si recuperan los de aquí, se guardarán encima (la otra versión queda en el historial).",
+      "recover": "Recuperar mis cambios",
+      "discard": "Descartarlos"
+    },
+    "fields": {
+      "name1": "Nombre 1",
+      "name2": "Nombre 2",
+      "names": "nombres",
+      "connector": "Conector entre los nombres",
+      "connectorHint": "Vacío = «&».",
+      "monogram": "Iniciales (monograma)",
+      "monogramHint": "Vacío = se calculan a partir de los nombres.",
+      "tagline": "Frase superior",
+      "dateText": "Fecha tal como se muestra",
+      "place": "Lugar",
+      "photo": "Foto de portada",
+      "sectionTitle": "Título de la sección",
+      "greetingText": "Texto del saludo",
+      "time": "Hora",
+      "venue": "Nombre del lugar",
+      "address": "Dirección",
+      "mapsQuery": "Búsqueda en el mapa",
+      "mapsQueryHint": "Vacío = se usan el lugar y la dirección.",
+      "mapButton": "Texto del botón del mapa",
+      "hideMap": "Ocultar el botón del mapa",
+      "note": "Nota",
+      "scheduleItems": "Momentos del día"
+    },
+    "format": {
+      "label": "Formato de {field}",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "smaller": "Letra más pequeña",
+      "bigger": "Letra más grande",
+      "size": "Tamaño {value} %",
+      "align_left": "Alinear a la izquierda",
+      "align_center": "Centrar",
+      "align_right": "Alinear a la derecha",
+      "reset": "Quitar formato"
+    },
+    "schedule": {
+      "legend": "Momentos del día",
+      "empty": "Todavía no hay momentos. Añadan el primero.",
+      "time": "Hora",
+      "label": "Qué pasa",
+      "up": "Subir el momento {n}",
+      "down": "Bajar el momento {n}",
+      "remove": "Quitar el {n}",
+      "add": "Añadir momento",
+      "max": "Máximo {max} momentos."
+    },
+    "design": {
+      "intro": "Elijan otro diseño: todo lo que escribieron se mantiene.",
+      "selected": "elegido",
+      "keepsContent": "Cambiar de diseño no borra ningún texto ni foto."
+    },
+    "colors": {
+      "palettes": "Paletas del diseño",
+      "custom": "Ajustar colores",
+      "customHint": "Los textos deben leerse bien: si un color no tiene suficiente contraste, no se podrá aplicar.",
+      "accentHint": "Solo adornos y bordes.",
+      "resetToken": "Restaurar",
+      "resetAll": "Restaurar colores del diseño",
+      "lowContrast": "El color de {token} no se lee bien sobre {against} (contraste {ratio}:1; mínimo 4,5:1). Elijan un color más contrastado.",
+      "tokens": {
+        "background": "fondo",
+        "surface": "fondo de tarjetas",
+        "title": "títulos",
+        "text": "texto",
+        "accent": "adornos"
+      }
+    },
+    "typography": {
+      "title": "Letra de los títulos",
+      "body": "Letra de los textos",
+      "sample": "Nos haría muy felices que nos acompañen.",
+      "templateDefault": "la del diseño"
+    },
+    "photo": {
+      "label": "Foto de portada",
+      "none": "Sin foto. La portada se ve igual de bien sin ella.",
+      "upload": "Subir foto",
+      "replace": "Cambiar foto",
+      "remove": "Quitar foto",
+      "uploading": "Subiendo y optimizando la foto…",
+      "focusHint": "Toquen o arrastren sobre la foto (o usen las flechas) para elegir qué parte se ve.",
+      "focusValue": "Encuadre: {x} % horizontal, {y} % vertical",
+      "privacy": "La foto se guarda optimizada y sin datos de ubicación ni de la cámara.",
+      "errors": {
+        "type": "Solo se admiten fotos JPG, PNG o WebP.",
+        "size": "La foto debe pesar hasta 10 MB.",
+        "dimensions": "La foto es demasiado grande (máximo 8000 px por lado).",
+        "quota": "Esta invitación ya tiene demasiadas fotos guardadas. Quiten alguna y prueben más tarde.",
+        "network": "No hay conexión. Prueben de nuevo.",
+        "generic": "No se pudo subir la foto. Prueben con otra."
+      }
+    }
   }
 }

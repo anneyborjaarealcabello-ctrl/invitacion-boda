@@ -12,7 +12,7 @@ async function draftLinks(email: string, since: number) {
     .poll(async () => {
       const mail = (await mailsTo(email, since)).find((m) => m.template === "draft_saved");
       const rel = (re: RegExp) => (mail?.text.match(re)?.[0] ?? "").replace(/^https?:\/\/[^/]+/, "");
-      links = { edit: rel(/https?:\/\/\S+\/crear\?i=\S+#k=\S+/), verify: rel(/https?:\/\/\S+\/verificar#t=\S+/) };
+      links = { edit: rel(/https?:\/\/\S+\/editar\/\S+#k=\S+/), verify: rel(/https?:\/\/\S+\/verificar#t=\S+/) };
       return Boolean(links.edit && links.verify);
     })
     .toBe(true);
@@ -295,7 +295,7 @@ test.describe("Fases 2 y 3 · wizard de creación", () => {
     expect(await page.evaluate(() => localStorage.getItem("inv:draft"))).not.toContain("editKey");
   });
 
-  test("servidor: guardar → enlace de edición → AT-05 cambiar diseño conserva el contenido → 409 → verificar → panel", async ({ page, browser }, testInfo) => {
+  test("servidor: guardar → seguir editando → enlace de edición abre el editor → verificar → panel", async ({ page, browser }, testInfo) => {
     const errors = trackPageErrors(page);
     const email = uniqueEmail(testInfo.project.name);
     await toGallery(page);
@@ -316,12 +316,18 @@ test.describe("Fases 2 y 3 · wizard de creación", () => {
     await saveDraft(page, email);
     await expect(page.getByText(`Les enviamos a ${email} un enlace para confirmar`)).toBeVisible();
     const { edit: pathAndHash, verify: verifyPath } = await draftLinks(email, since);
-    const slug = new URLSearchParams(pathAndHash.split("?")[1]?.split("#")[0]).get("i") as string;
+    const slug = pathAndHash.split("/editar/")[1]?.split("#")[0] as string;
     const editKey = pathAndHash.split("#k=")[1] as string;
     const auth = { Authorization: `EditKey ${editKey}` };
 
+    // Fase 4: "Seguir editando" abre el editor sin poner la clave en la URL
+    await page.getByRole("button", { name: "Seguir editando la invitación" }).click();
+    await expect(page).toHaveURL(new RegExp(`/editar/${slug}$`));
+    await expect(page.getByTestId("editor-preview")).toContainText("Lucía");
+    expect(page.url()).not.toContain(editKey);
+
     // INC-9: el borrador local se recupera antes de verificar el email
-    await page.reload();
+    await page.goto("/crear");
     await expect(page.getByRole("dialog")).toContainText("Lucía & Tomás");
     await page.getByRole("button", { name: "Seguir donde la dejamos" }).click();
     await expect(page.getByText(/abran de nuevo el enlace privado de edición/)).toBeVisible();
@@ -344,33 +350,14 @@ test.describe("Fases 2 y 3 · wizard de creación", () => {
     });
     expect(put.status()).toBe(200);
 
-    // Otro dispositivo abre el enlace: retoma en la galería con su diseño
+    // Otro dispositivo abre el enlace del correo: el editor (Fase 4) con el contenido guardado.
+    // Cambio de diseño (AT-05) y conflictos (409) se prueban en editor.spec.ts.
     const other = await newClientContext(browser);
     const p2 = await other.newPage();
     await p2.goto(pathAndHash);
-    await expect(h1(p2)).toHaveText("Elijan su diseño");
-    await expect(p2.getByTestId("card-dev-salvia-terracota")).toHaveAttribute("data-selected", "true");
+    await expect(p2.getByTestId("editor-preview")).toContainText("Los esperamos con alegría");
+    await expect(p2.getByTestId("editor-preview").locator("[data-template]").first()).toHaveAttribute("data-template", "dev-salvia");
     await expect.poll(() => new URL(p2.url()).hash).toBe(""); // la clave sale de la barra de direcciones
-
-    // Segundo "dispositivo" con el mismo enlace, para provocar un conflicto
-    const p3 = await other.newPage();
-    await p3.goto(pathAndHash);
-    await expect(p3.getByTestId("card-dev-salvia-terracota")).toHaveAttribute("data-selected", "true");
-
-    // AT-05: la vista completa de otro diseño muestra el mismo contenido; elegirlo y guardarlo
-    await p2.getByTestId("card-dev-noche-azul").click();
-    await expect(p2.getByRole("dialog")).toContainText("Los esperamos con alegría");
-    await p2.getByRole("button", { name: "Elegir este diseño" }).click();
-    await p2.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(p2.getByText("Cambios guardados.")).toBeVisible();
-    const after = await (await page.request.get(`/api/v1/invitations/${slug}`, { headers: auth })).json();
-    expect([after.templateId, after.paletteId]).toEqual(["dev-noche", "azul"]);
-    expect(after.doc.greeting.text).toBe("Los esperamos con alegría");
-    expect(after.doc.couple.names).toEqual(["Lucía", "Tomás"]);
-
-    await p3.getByRole("button", { name: "Continuar" }).click();
-    await p3.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(p3.getByText(/se modificó en otro lugar/)).toBeVisible();
     await other.close();
 
     // INC-9: abrir el enlace no verifica (escáneres); confirmar sí. Un solo uso.
@@ -497,7 +484,7 @@ test.describe("Fases 2 y 3 · wizard de creación", () => {
 
   test("enlace de edición inválido muestra error claro", async ({ page }) => {
     await page.goto(`/crear?i=no-existe#k=${"A".repeat(22)}`);
-    await expect(page.getByText("No encontramos ese borrador o el enlace no es válido.")).toBeVisible();
+    await expect(page.getByText("No encontramos esta invitación o el enlace no es válido.")).toBeVisible();
   });
 
   test("API: contrato de errores en POST y PUT", async ({ request }) => {

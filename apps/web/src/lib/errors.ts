@@ -18,6 +18,7 @@ export const ERROR_STATUS = {
   ALREADY_PAID: 409,
   GONE: 410,
   UPLOAD_TOO_LARGE: 413,
+  PAYLOAD_TOO_LARGE: 413,
   UPLOAD_TYPE: 415,
   UNPROCESSABLE: 422,
   RATE_LIMITED: 429,
@@ -45,6 +46,7 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   ALREADY_PAID: "Ya está pagado.",
   GONE: "Ya no está disponible.",
   UPLOAD_TOO_LARGE: "El archivo es demasiado grande.",
+  PAYLOAD_TOO_LARGE: "La petición es demasiado grande.",
   UPLOAD_TYPE: "Tipo de archivo no permitido.",
   UNPROCESSABLE: "No se pudo procesar.",
   RATE_LIMITED: "Demasiados intentos. Prueba en un momento.",
@@ -133,15 +135,25 @@ export function withErrors<Args extends unknown[]>(
   };
 }
 
-/** Lee y valida JSON del cuerpo; JSON inválido ⇒ VALIDATION. */
+/** Tamaño máximo por defecto del cuerpo JSON (DISENO_TECNICO_FASE4 §8.6). */
+export const MAX_JSON_BYTES = 256 * 1024;
+
+/** Lee y valida JSON del cuerpo; JSON inválido ⇒ VALIDATION; demasiado grande ⇒ 413. */
 export async function readJson<T>(
   req: Request,
   schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false; error: ZodError } },
+  opts: { maxBytes?: number } = {},
 ): Promise<T> {
+  const maxBytes = opts.maxBytes ?? MAX_JSON_BYTES;
+  // Se rechaza antes de leer si el tamaño declarado ya lo supera
+  if (Number(req.headers.get("content-length") ?? 0) > maxBytes) throw new AppError("PAYLOAD_TOO_LARGE");
   let raw: unknown;
   try {
-    raw = await req.json();
-  } catch {
+    const text = await req.text();
+    if (new TextEncoder().encode(text).length > maxBytes) throw new AppError("PAYLOAD_TOO_LARGE");
+    raw = JSON.parse(text);
+  } catch (err) {
+    if (err instanceof AppError) throw err;
     throw new AppError("VALIDATION", "El cuerpo no es JSON válido.");
   }
   const parsed = schema.safeParse(raw);

@@ -10,12 +10,14 @@ const baseDoc = () => createInvitationDoc({ names: ["Lucía", "Tomás"], date: "
 const html = (doc: InvitationDoc, mode: "card" | "full" = "full", templateId = "dev-aurora", paletteId = "rosa") =>
   renderToStaticMarkup(<InvitationView doc={doc} templateId={templateId} paletteId={paletteId} mode={mode} now={NOW} />);
 const sectionIds = (markup: string) => [...markup.matchAll(/data-section="([a-z]+)"/g)].map((m) => m[1]);
+/** Texto visible (sin etiquetas): los nombres van en <span> separados para editarlos (F-041). */
+const text = (markup: string) => markup.replace(/<[^>]+>/g, "");
 
 describe("renderizador · modos", () => {
   it("tarjeta: solo la portada, con nombres, monograma y fecha en el idioma", () => {
     const out = html(baseDoc(), "card");
     expect(sectionIds(out)).toEqual(["hero"]);
-    expect(out).toContain("Lucía &amp; Tomás");
+    expect(text(out)).toContain("Lucía &amp; Tomás");
     expect(out).toContain("L &amp; T");
     expect(out).toContain("18 de septiembre de 2027");
   });
@@ -103,20 +105,47 @@ describe("renderizador · contenido (BL-1.x)", () => {
   });
 });
 
+describe("renderizador · campos editables y formato (F-041/F-042)", () => {
+  it("cada nombre y el conector son campos propios; el texto visible no cambia", () => {
+    const out = html(baseDoc(), "card");
+    expect(out).toContain('<span data-field="couple.names.0">Lucía</span>');
+    expect(out).toContain('<span data-field="couple.connector">&amp;</span>');
+    expect(out).toContain('<span data-field="couple.names.1">Tomás</span>');
+    const split = html(baseDoc(), "card", "dev-litoral", "mar");
+    expect(text(split)).toContain("Lucía &amp; Tomás"); // con salto de línea, sin perder el espacio
+  });
+
+  it("el tamaño escala sobre el tamaño base de cada elemento", () => {
+    const d = baseDoc();
+    d.textStyles = { "couple.names": { scale: 150, bold: true }, "greeting.title": { scale: 80, align: "left" } };
+    const out = html(d);
+    expect(out).toMatch(/font-size:calc\(12cqw \* 1\.5\)/);
+    expect(out).toMatch(/style="[^"]*font-weight:700[^"]*"><span data-field="couple.names.0"/);
+    expect(out).toContain("calc(8cqw * 0.8)");
+    expect(out).toMatch(/data-field="greeting.title" style="[^"]*text-align:left/);
+  });
+
+  it("el formato solo se aplica a campos permitidos", () => {
+    const d = baseDoc();
+    d.textStyles = { "countdown.title": { bold: true, scale: 200 } };
+    expect(html(d)).not.toContain("calc(8cqw * 2)");
+  });
+});
+
 describe("renderizador · jerarquía de encabezados", () => {
   it("independiente: nombres en <h1> y secciones en <h2>", () => {
     const out = html(baseDoc());
     expect(out.match(/<h1[ >]/g)).toHaveLength(1);
-    expect(out).toMatch(/<h1[^>]*data-field="couple.names"/);
+    expect(out).toMatch(/<h1[^>]*><span data-field="couple.names.0">Lucía<\/span>/);
     expect(out).toMatch(/<h2[^>]*data-field="greeting.title"/);
   });
 
   it("incrustada (galería, propuesta): sin <h1> propio y secciones en <h3>", () => {
     const out = renderToStaticMarkup(<InvitationView doc={baseDoc()} templateId="dev-aurora" paletteId="rosa" mode="full" now={NOW} embedded />);
     expect(out).not.toMatch(/<h1[ >]|<h2[ >]/);
-    expect(out).toMatch(/<p[^>]*data-field="couple.names"/);
+    expect(out).toMatch(/<p[^>]*><span data-field="couple.names.0">Lucía<\/span>/);
     expect(out).toMatch(/<h3[^>]*data-field="greeting.title"/);
-    expect(out).toContain("Lucía &amp; Tomás");
+    expect(text(out)).toContain("Lucía &amp; Tomás");
   });
 });
 

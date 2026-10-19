@@ -47,6 +47,15 @@ export default async function InvitationSummaryPage({
               : t("daysLeft", { days: summary.daysLeft })}
         </span>
       </p>
+      {(summary.status === "DRAFT" || summary.status === "PUBLISHED") && (
+        <Link
+          href={`/editar/${summary.slug}`}
+          data-testid="panel-edit"
+          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-white hover:bg-primary-strong"
+        >
+          {t("edit")}
+        </Link>
+      )}
 
       <section className="mt-8 rounded-sheet border border-line bg-surface p-5 sm:p-6">
         <p className="font-display text-2xl" data-testid="summary-confirmed">

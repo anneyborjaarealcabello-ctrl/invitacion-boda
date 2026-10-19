@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de la interfaz de la aplicación (identidad propia, provisional hasta decidir marca — D-3).
+ * Las plantillas de invitación tienen sus propios tokens; estos son solo de la app.
+ */
+@theme {
+  --color-bg: #f7f3ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1ebe0;
+  --color-ink: #26211b;
+  --color-ink-muted: #6f665a;
+  --color-line: #ded5c6;
+  --color-primary: #7a5c3a;
+  --color-primary-strong: #5e4529;
+  --color-primary-muted: #c9b9a0;
+  --color-danger: #a63d32;
+  --color-success: #3f6b47;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+
+  --radius-field: 0.875rem;
+  --radius-sheet: 1.5rem;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

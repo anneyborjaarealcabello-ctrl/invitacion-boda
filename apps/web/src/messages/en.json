@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Digital wedding invitations",
+    "description": "Create your wedding website, see it finished, and publish it when you're ready."
+  },
+  "home": {
+    "title": "Digital wedding invitations",
+    "subtitle": "We're building the platform. Soon you'll be able to create your invitation here.",
+    "devNotice": "Development environment — no features are available yet."
+  },
+  "errors": {
+    "VALIDATION": "Please review the highlighted fields.",
+    "UNAUTHORIZED": "Please sign in to continue.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "Not found.",
+    "CONFLICT_VERSION": "The invitation was changed somewhere else.",
+    "RATE_LIMITED": "Too many attempts. Please try again shortly.",
+    "INTERNAL": "Something went wrong. Please try again."
+  },
+  "fields": {
+    "required": "This field is required.",
+    "too_long": "This is too long.",
+    "email": "Enter a valid email address.",
+    "date_format": "Enter a valid date.",
+    "date_nonexistent": "That date doesn't exist.",
+    "date_too_early": "Enter a valid date (no more than one year ago).",
+    "date_too_late": "Enter a valid date (at most five years from now).",
+    "time": "Enter a valid time (HH:MM).",
+    "https_url": "Enter a link starting with https://.",
+    "e164": "Enter the number with country code, e.g. +14155550123.",
+    "max_questions": "Up to 6 questions."
+  }
+}

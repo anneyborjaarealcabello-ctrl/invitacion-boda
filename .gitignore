@@ -1,0 +1,28 @@
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Entorno: nunca versionar secretos
+.env
+.env.*
+!.env.example
+
+# Ficheros subidos y correos en desarrollo
+apps/web/.dev-storage/
+apps/web/.dev-mail/
+
+# PostgreSQL embebido de desarrollo
+packages/db/.dev-pgdata/
+
+# Playwright
+playwright-report/
+test-results/
+
+.DS_Store
+Thumbs.db

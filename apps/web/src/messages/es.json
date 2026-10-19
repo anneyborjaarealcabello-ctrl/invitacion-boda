@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Invitaciones de boda digitales",
+    "description": "Creen la web de su boda, véanla terminada y publíquenla cuando estén listos."
+  },
+  "home": {
+    "title": "Invitaciones de boda digitales",
+    "subtitle": "Estamos construyendo la plataforma. Muy pronto podrán crear aquí su invitación.",
+    "devNotice": "Entorno de desarrollo — todavía no hay funcionalidades disponibles."
+  },
+  "errors": {
+    "VALIDATION": "Hay datos que revisar.",
+    "UNAUTHORIZED": "Necesitas acceder para continuar.",
+    "FORBIDDEN": "No tienes permiso para esta acción.",
+    "NOT_FOUND": "No encontrado.",
+    "CONFLICT_VERSION": "La invitación se modificó en otro lugar.",
+    "RATE_LIMITED": "Demasiados intentos. Prueba en un momento.",
+    "INTERNAL": "Algo salió mal. Prueba de nuevo."
+  },
+  "fields": {
+    "required": "Este campo es obligatorio.",
+    "too_long": "Es demasiado largo.",
+    "email": "Introduce un email válido.",
+    "date_format": "Introduce una fecha válida.",
+    "date_nonexistent": "Esa fecha no existe.",
+    "date_too_early": "Introduce una fecha válida (no puede ser de hace más de un año).",
+    "date_too_late": "Introduce una fecha válida (como máximo dentro de cinco años).",
+    "time": "Introduce una hora válida (HH:MM).",
+    "https_url": "Introduce un enlace que empiece por https://.",
+    "e164": "Introduce el número con prefijo de país, p. ej. +34600000000.",
+    "max_questions": "Máximo 6 preguntas."
+  }
+}

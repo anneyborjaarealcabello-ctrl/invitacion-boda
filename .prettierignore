@@ -1,0 +1,5 @@
+especificacion_matrimonio_pro/
+pnpm-lock.yaml
+.next/
+dist/
+coverage/

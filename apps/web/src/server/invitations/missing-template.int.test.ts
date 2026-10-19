@@ -4,7 +4,7 @@
  * La plantilla se elimina temporalmente de la BD y se restaura desde su manifiesto al terminar.
  */
 import { randomUUID } from "node:crypto";
-import { prisma } from "@inv/db";
+import { prisma, syncTemplates } from "@inv/db";
 import { createInvitationDoc } from "@inv/template-engine";
 import { TEMPLATES, type TemplateManifest } from "@inv/templates";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -27,11 +27,17 @@ beforeAll(async () => {
 afterAll(async () => {
   if (removed) {
     const t = removed;
-    await prisma.template.upsert({
-      where: { id: t.id },
-      update: {},
-      create: { id: t.id, name: t.name.es, categories: [...t.categories], colors: [...t.colors], sortOrder: t.sortOrder, isDevData: t.isDevData },
-    });
+    // Restauración con la misma función que usa el despliegue (fuente única)
+    await syncTemplates(prisma, [
+      {
+        id: t.id,
+        name: t.name.es,
+        categories: [...t.categories],
+        colors: [...new Set(t.palettes.map((p) => p.color))],
+        sortOrder: t.sortOrder,
+        isDevData: t.isDevData,
+      },
+    ]);
   }
   await prisma.$disconnect();
 });

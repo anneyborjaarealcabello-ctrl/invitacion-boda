@@ -16,6 +16,7 @@
     "migrate:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
     "migrate:status": "dotenv -e ../../.env -- prisma migrate status",
     "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts",
+    "templates:sync": "dotenv -e ../../.env -- tsx scripts/sync-templates.ts",
     "test:db": "dotenv -e ../../.env -- vitest run",
     "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",
     "lint": "prisma validate && prisma format --check"

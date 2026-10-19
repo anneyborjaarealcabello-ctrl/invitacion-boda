@@ -66,6 +66,29 @@ describe("borrador local (AT-11, F-015)", () => {
     expect(loadDraft(st)).toEqual({ status: "discarded", reason: "version" });
   });
 
+  it("migra un borrador v1 a v2 conservando su contenido y su diseño", () => {
+    const v1state: Record<string, unknown> = { ...state(), step: "style", templateId: "dev-noche", paletteId: "negro" };
+    delete v1state.revealIndex;
+    delete v1state.galleryCategory;
+    delete v1state.galleryColor;
+    const st = memoryStorage({ [DRAFT_STORAGE_KEY]: JSON.stringify({ v: 1, savedAt: 1000, state: v1state }) });
+    const r = loadDraft(st, 2000);
+    expect(r.status).toBe("found");
+    if (r.status === "found") {
+      expect(r.state.names).toEqual(["Lucía", "Tomás"]);
+      expect([r.state.templateId, r.state.paletteId, r.state.step]).toEqual(["dev-noche", "negro", "style"]);
+      expect([r.state.revealIndex, r.state.galleryCategory, r.state.galleryColor]).toEqual([0, null, null]);
+    }
+    // Un v1 manipulado sigue rechazándose tras migrar
+    const bad = memoryStorage({ [DRAFT_STORAGE_KEY]: JSON.stringify({ v: 1, savedAt: 1000, state: { ...v1state, editKey: "x" } }) });
+    expect(loadDraft(bad, 2000).status).toBe("discarded");
+  });
+
+  it("filtros de galería inválidos ⇒ descartado", () => {
+    const st = memoryStorage({ [DRAFT_STORAGE_KEY]: JSON.stringify({ v: 2, savedAt: Date.now(), state: { ...state(), galleryColor: "fucsia" } }) });
+    expect(loadDraft(st).status).toBe("discarded");
+  });
+
   it("datos manipulados ⇒ descartado (estilo inexistente, campos extra, documento inválido)", () => {
     for (const bad of [
       { ...state(), templateId: "no-existe" },
@@ -74,7 +97,7 @@ describe("borrador local (AT-11, F-015)", () => {
       { ...state(), names: ["x".repeat(41), "y"] },
       { ...state(), timezone: "Marte/Olympus" },
     ]) {
-      const st = memoryStorage({ [DRAFT_STORAGE_KEY]: JSON.stringify({ v: 1, savedAt: Date.now(), state: bad }) });
+      const st = memoryStorage({ [DRAFT_STORAGE_KEY]: JSON.stringify({ v: 2, savedAt: Date.now(), state: bad }) });
       expect(loadDraft(st).status).toBe("discarded");
     }
   });

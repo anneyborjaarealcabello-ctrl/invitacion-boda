@@ -10,3 +10,4 @@ export const prisma =
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export * from "@prisma/client";
+export { syncTemplates, type TemplateMeta } from "./templates-sync";

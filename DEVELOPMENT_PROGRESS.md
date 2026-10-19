@@ -37,20 +37,24 @@ Pruebas: `pnpm test` (unitarias) · `pnpm test:int` (integración, requiere `db:
 
 `.env` en la raíz con secretos aleatorios, ignorado por Git (`.env.example` documenta las variables). Datos de la BD en `packages/db/.dev-pgdata/` (ignorado).
 
-### Verificaciones ejecutadas (19/10/2026, cierre de auditoría de Fases 1 y 2)
+### Verificaciones ejecutadas (19/10/2026, auditoría de la Fase 3 — sin commit, base `99232bf`)
 
 | Comando | Resultado |
 |---|---|
 | `pnpm lint` | ✅ 4/4 paquetes, 0 errores, 0 avisos |
 | `pnpm typecheck` | ✅ 4/4 paquetes |
-| `pnpm test` | ✅ 164 pruebas (77 template-engine + 8 templates + 79 web) |
+| `pnpm test` | ✅ 200 pruebas (77 template-engine + 32 templates + 91 web) |
 | Cobertura template-engine | ✅ 99,3 % líneas · 95,3 % ramas (umbral RNF-10: 70 %) |
 | `pnpm db:test` | ✅ 5 pruebas de integración (PostgreSQL real) |
-| `pnpm --filter @inv/web test:int` | ✅ 27 pruebas de integración (acceso/AT-23, borradores, INC-9, A-5) |
-| `pnpm test:e2e` (Playwright + Edge) | ✅ 38 pruebas (19 escenarios × escritorio y móvil), 0 clics forzados |
-| `pnpm --filter @inv/web build` | ✅ ⚠ respaldo WASM (INC-1) |
-| Migraciones (4) | ✅ `migrate status`: al día; `migrate diff` BD ↔ esquema: sin diferencias |
-| Archivos sensibles pendientes en Git | ✅ 85 archivos revisados: sin `.env`, secretos, tokens, correos de desarrollo ni datos de BD |
+| `pnpm --filter @inv/web test:int` | ✅ 32 pruebas de integración (acceso/AT-23, borradores, INC-9, A-5, catálogo) |
+| `pnpm test:e2e` (Playwright + Edge) | ✅ 46 pruebas (23 escenarios × escritorio y móvil), 0 clics forzados; 3 ejecuciones en verde en esta fase |
+| `pnpm --filter @inv/web build` | ✅ código de salida 0 ⚠ respaldo WASM (INC-1). `/crear`: 152 kB JS inicial (antes 143 kB) |
+| Migraciones (4) | ✅ `migrate status`: al día; `migrate diff` BD ↔ esquema: sin diferencias (la Fase 3 no añade migraciones) |
+| `pnpm --filter @inv/db templates:sync` | ✅ idempotente: 4 sin cambios |
+| Archivos sensibles pendientes en Git | ✅ 49 archivos revisados: sin `.env`, secretos, tokens, correos de desarrollo, informes ni datos de BD |
+| Lighthouse 13.5.0 (Edge, build de producción) | ✅ ver "Auditoría de la Fase 3" |
+| `pnpm --filter @inv/web audit:a11y` (axe-core 4.14, WCAG 2.1 A/AA) | ✅ 0 infracciones en 16 auditorías (8 pasos × escritorio y móvil) |
+| `pnpm --filter @inv/web perf:gallery` | ✅ galería en 255 ms (escritorio) / 406 ms (móvil, CPU ×4); 0 peticiones a terceros |
 
 ## Fase 1 · Configuración, arquitectura, autenticación y BD — ✅
 
@@ -150,6 +154,62 @@ Pruebas: `pnpm test` (unitarias) · `pnpm test:int` (integración, requiere `db:
 
 Verificado sin cambios: sesiones en BD con cookies httpOnly/SameSite; tokens de un solo uso y 15 min; sin enumeración de cuentas; aislamiento 403/404/401; `editKey` solo hasheado y comparado en tiempo constante; 409 por `docVersion`; migraciones `paletteId` (NOT NULL, todas las filas válidas) y `clientRef` (único, nulos permitidos); `.env`, `.dev-mail`, `.dev-pgdata`, `test-results` y `.next` ignorados; ningún secreto en los 77 archivos pendientes.
 
+## Fase 3 · Catálogo de plantillas y sistema de diseño — ✅ auditada (sin commit)
+
+Alcance autorizado: catálogo provisional 4×2 (D-6 sigue abierta), reveal (F-014) y filtro por color (F-022) incluidos; favoritos, modos de vista y paginación fuera; fuentes auto-alojadas; wizard reestructurado; tokens neutros.
+
+| Módulo | Estado | Evidencia |
+|---|---|---|
+| 3.1 Manifiesto v2: tokens con nombre, fuentes de lista cerrada, composiciones, adornos SVG propios, tema con overrides validados | ✅ | `templates/index.test.ts` (13): contraste AA sobre fondo y superficie, overrides maliciosos descartados |
+| 3.2 Renderizador de solo lectura (tarjeta / completo) con unidades de contenedor | ✅ | `render.test.tsx` (18 + 8 snapshots): BL-1.1/1.2/1.4/1.9, XSS, medios solo https, AT-05 en todas las composiciones, jerarquía de encabezados |
+| 3.3 `GET /api/v1/templates` (#1) + `templates:sync` idempotente + solo plantillas publicadas seleccionables | ✅ | `catalog.int.test.ts` (5) |
+| 3.5 Wizard: estilo preferido → propuesta → galería → guardar; borrador v2 con migración v1→v2 | ✅ | `wizard.test.ts`, `draft.test.ts` (37) + e2e migración v1 |
+| 3.4 / 3.6 Propuesta (F-014), galería (F-020), filtros estilo (F-021) y color (F-022), cambio de nombres (F-028), vista completa con paletas (F-027 en solo lectura) | ✅ | e2e AT-01, AT-04 (parcial autorizado), AT-05, F-028, teclado y foco |
+| 3.7 Fuentes auto-alojadas (`@fontsource`, OFL-1.1), ninguna petición a terceros | ✅ | `fonts.test.ts` (2) + e2e sin peticiones externas |
+| 3.7 Medición Lighthouse, accesibilidad (axe) del flujo completo y presupuesto | ✅ | Scripts `perf:summary`, `audit:a11y`, `perf:gallery` |
+| Mensajes: toda clave literal usada existe | ✅ | `messages-usage.test.ts` |
+
+### Criterios de aceptación de la Fase 3
+
+| ID | Alcance verificado | Estado |
+|---|---|---|
+| AT-01 | Estilo "Románticas" ⇒ propuesta con "Lucía & Tomás" y fecha; "Ver los 8 diseños" ⇒ todas las tarjetas personalizadas; nombres en `localStorage` | ✅ |
+| AT-04 | Filtro por estilo, por color, combinación sin resultados y "Quitar filtros". *Favoritos y "Cargar más" fuera del alcance autorizado* | ✅ parcial (autorizado) |
+| AT-05 | Saludo propio guardado en servidor ⇒ visible en la vista completa de otro diseño ⇒ al elegirlo y guardar, solo cambian `templateId`/`paletteId` | ✅ e2e + unit |
+| AT-02, AT-03, AT-11, AT-23, INC-9 | Regresión de Fases 1 y 2 | ✅ |
+
+### Errores encontrados y corregidos al integrar
+
+| # | Tipo | Defecto | Corrección |
+|---|---|---|---|
+| F3-1 | Compilación | `create-wizard.tsx` usaba la firma antigua de `StyleStep` | Integración de propuesta y galería; indicador de progreso de 5 grupos |
+| F3-2 | Accesibilidad | La vista previa incrustada añadía un segundo `<h1>` a la página y `<h2>` ajenos a su jerarquía | Modo `embedded` del renderizador (nombres en `<p>`, secciones en `<h3>`); prueba unitaria |
+| F3-3 | Accesibilidad | Composición `split`: texto accesible "Lucía& Tomás" (sin espacio antes del salto de línea) | Espacio antes de `<br>`; prueba para todas las composiciones; snapshots de Litoral actualizados (solo ese cambio) |
+| F3-4 | Funcional | Enter en el editor de nombres de la galería saltaba a "Guardar" (el envío implícito se atribuye al botón "Continuar", así que la guarda por *submitter* no servía) | Enter en esos campos cierra el editor si es válido y nunca envía el paso; guarda inútil retirada |
+| F3-5 | Prueba | Prueba A-5 restauraba la plantilla con un campo eliminado del manifiesto | Restauración con `syncTemplates` |
+| F3-6 | Prueba | Comprobación de `hash` vacío antes de hidratar (carrera solo en escritorio) | Espera explícita (`expect.poll`) |
+| F3-7 | Accesibilidad (auditoría) | Monograma y conector "&" en color de acento: contraste 2,5:1 (< AA) en 6 de 8 portadas — detectado por axe | Texto siempre en `--inv-title`/`--inv-text`; acento solo en adornos y bordes; prueba que impide usar el acento como color de texto; 8 snapshots actualizados (solo ese cambio, verificado) |
+| F3-8 | Buenas prácticas (auditoría) | 404 de `/favicon.ico` (error en consola) — detectado por Lighthouse | Icono SVG genérico provisional (`app/icon.svg`; sustituir con la marca, D-3) |
+| F3-9 | UX (auditoría) | Con el catálogo publicado vacío, la galería ofrecía "Quitar filtros" (no resolvía nada) | Mensaje de catálogo no disponible, como en la propuesta |
+
+## Auditoría de la Fase 3 (19/10/2026)
+
+**Rendimiento y buenas prácticas — Lighthouse 13.5.0** sobre la build de producción (Edge, simulación por defecto):
+
+| Página | Perfil | Rendimiento | Accesibilidad | Buenas prácticas | FCP | LCP | TBT | CLS | TTI | Transferencia | Terceros |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/crear` | móvil | 97 | 100 | 100 | 0,96 s | 2,27 s | 147 ms | 0 | 2,31 s | 169 kB (JS 154 kB) | 0 |
+| `/crear` | escritorio | 100 | 100 | 100 | 0,26 s | 0,49 s | 0 ms | 0 | 0,50 s | 169 kB | 0 |
+| `/` | móvil | 99 | 100 | 100 | 0,76 s | 1,94 s | 80 ms | 0 | 1,94 s | 136 kB | 0 |
+
+**Galería** (Lighthouse solo mide la carga inicial; `perf:gallery` recorre el flujo real): 8 tarjetas renderizadas y fuentes listas en 255 ms (escritorio) y 406 ms (móvil, CPU ×4); 9 archivos de fuente locales, 207 kB; 0 peticiones a terceros.
+
+**Presupuesto propuesto** (cumplido hoy): rendimiento móvil ≥ 90 · accesibilidad 100 · LCP móvil < 2,5 s · TTI < 3 s (RNF-02) · JS inicial de `/crear` ≤ 180 kB · fuentes de la galería ≤ 250 kB · 0 peticiones a terceros · 0 infracciones axe WCAG 2.1 AA.
+
+**Oportunidades no aplicadas** (del framework, no de la Fase 3; ahorro estimado 12–21 kB): JS sin usar, *polyfills* heredados, CSS que bloquea el renderizado. Se revisarán en la Fase 12.
+
+**Revisión de código** (sin defectos adicionales): el renderizador escapa todo texto de usuario y solo inserta la salida del markdown seguro; las variables CSS solo reciben hex validados y fuentes de la lista cerrada; los medios solo aceptan https o `/uploads/`; los enlaces externos llevan `rel="noopener noreferrer"`; el catálogo público no expone campos internos y la caché pública no afecta a la seguridad porque el servidor revalida la plantilla al guardar; el borrador v2 se valida tras migrar y rechaza un v1 manipulado; la vista completa usa `<dialog>` nativo (foco atrapado, Escape, devolución del foco, probado en e2e).
+
 ## Incidencias conocidas
 
 | # | Incidencia | Impacto | Estado |
@@ -165,7 +225,11 @@ Verificado sin cambios: sesiones en BD con cookies httpOnly/SameSite; tokens de 
 | INC-12 | El destinatario de un email ajeno recibe un correo no solicitado (5/h por destinatario) y podría confirmarlo por error | Baja: el correo indica que puede ignorarse; confirmar requiere un paso explícito | Revisar textos con legal (F-165) |
 | INC-10 | La migración `…120000` asigna `'default'` (paleta no válida) a plantillas desconocidas | Hoy ninguna fila afectada (solo plantillas `dev-*`) | Revisar si se importan datos externos |
 | INC-6 | Las pruebas e2e dejan en la BD de desarrollo parejas `e2e-*@example.test` | Solo datos de desarrollo identificables | Pendiente limpieza automática al montar CI con BD efímera |
-| INC-7 | Las fuentes de las plantillas (Google Fonts) aún no se cargan: las vistas previas usan fuentes de respaldo | Vista previa menos fiel | Se cargarán auto-alojadas en Fase 3 |
+| INC-7 | ~~Fuentes de plantillas sin cargar~~ | — | ✅ Resuelta en Fase 3: auto-alojadas (`@fontsource`, OFL-1.1) |
+| INC-13 | Las fuentes solo incluyen peso 400 (y cursiva 400): las negritas (`<strong>`, nombre del lugar) son sintéticas | Calidad tipográfica menor | Añadir pesos 600/700 al aprobar el catálogo definitivo (D-6) |
+| INC-14 | ~~Rendimiento sin medir~~ | — | ✅ Resuelta: Lighthouse y presupuesto en "Auditoría de la Fase 3" |
+| INC-16 | El presupuesto de rendimiento y axe se ejecutan a mano (scripts), no en CI | Una regresión podría pasar inadvertida hasta la siguiente medición | Integrar en CI cuando exista remoto (D-11) |
+| INC-15 | `/crear` se renderiza en cada petición (consulta del catálogo publicado a la BD) | Una consulta ligera por visita | Cachear el catálogo publicado si el tráfico lo requiere |
 
 ## Fases
 
@@ -173,7 +237,7 @@ Verificado sin cambios: sesiones en BD con cookies httpOnly/SameSite; tokens de 
 |---|---|---|
 | 1 · Configuración, arquitectura, auth, BD | ✅ | Ver arriba |
 | 2 · Creación inicial | ✅ | Ver arriba |
-| 3 · Catálogo y sistema de diseño | ⬜ | Bloqueo parcial: catálogo definitivo depende de D-6 (arte aprobado) |
+| 3 · Catálogo y sistema de diseño | ✅ | Auditada (sin commit). Catálogo provisional 4×2: el definitivo depende de D-6 |
 | 4 · Editor visual | ⬜ | |
 | 5 · Secciones dinámicas | ⬜ | Reglas de secciones ya probadas en el motor |
 | 6 · Guardado, historial, vista previa | ⬜ | |

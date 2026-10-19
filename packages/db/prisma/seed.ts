@@ -7,18 +7,10 @@
 import { createHash, randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { createInvitationDoc } from "@inv/template-engine";
-import { TEMPLATES } from "@inv/templates";
+import { catalogMeta } from "../scripts/catalog-meta";
+import { syncTemplates } from "../src/templates-sync";
 
 const prisma = new PrismaClient();
-
-// Metadatos de catálogo derivados de los manifiestos en código (fuente única)
-const templates = TEMPLATES.map((t) => ({
-  id: t.id,
-  name: t.name.es,
-  categories: [...t.categories],
-  colors: [...t.colors],
-  sortOrder: t.sortOrder,
-}));
 
 /** Parejas para probar el acceso, el aislamiento entre cuentas (AT-23) y INC-9. */
 export const DEV_COUPLES = [
@@ -36,13 +28,8 @@ async function main() {
   if (process.env.NODE_ENV === "production" || process.env.APP_ENV === "production") {
     throw new Error("El seed de desarrollo no se ejecuta en producción.");
   }
-  for (const t of templates) {
-    await prisma.template.upsert({
-      where: { id: t.id },
-      update: { ...t, isDevData: true },
-      create: { ...t, isDevData: true },
-    });
-  }
+  const templates = catalogMeta();
+  await syncTemplates(prisma, templates);
   await prisma.priceList.deleteMany({ where: { isDevData: true } });
   await prisma.priceList.createMany({
     data: [

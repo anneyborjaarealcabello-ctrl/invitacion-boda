@@ -1,6 +1,11 @@
+import { prisma } from "@inv/db";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CreateWizard } from "@/features/wizard/create-wizard";
+import { listPublishedTemplates } from "@/server/templates/catalog";
+
+// El catálogo publicado (no oculto ni privado) se lee de la BD en cada petición (F-020)
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -18,5 +23,12 @@ function privacyPolicyUrl(): string | null {
 export default async function CreatePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <CreateWizard locale={locale === "en" ? "en" : "es"} privacyPolicyUrl={privacyPolicyUrl()} />;
+  const published = await listPublishedTemplates(prisma);
+  return (
+    <CreateWizard
+      locale={locale === "en" ? "en" : "es"}
+      privacyPolicyUrl={privacyPolicyUrl()}
+      publishedTemplateIds={published.map((t) => t.id)}
+    />
+  );
 }

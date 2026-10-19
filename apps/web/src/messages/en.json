@@ -99,6 +99,7 @@
       "names": "Names",
       "date": "Date",
       "style": "Style",
+      "design": "Design",
       "save": "Save"
     },
     "back": "Back",
@@ -120,13 +121,9 @@
     },
     "style": {
       "title": "How do you imagine your wedding?",
-      "categoryLabel": "Style (optional)",
-      "unknown": "We don't know yet",
-      "compositionsTitle": "Choose a layout and palette",
-      "provisional": "Provisional development catalog: final designs are not approved yet.",
-      "palette": "Palette",
-      "selected": "Selected",
-      "noDateYet": "Date to be confirmed"
+      "hint": "We'll use it to suggest designs. You can see them all afterwards.",
+      "categoryLabel": "Preferred style (optional)",
+      "unknown": "We don't know yet"
     },
     "save": {
       "title": "Shall we save your draft?",
@@ -160,7 +157,38 @@
     "hint": {
       "names": "Enter both names to continue.",
       "date": "Choose a valid date or tick “We don’t have a date yet”.",
-      "style": "Choose a layout and palette."
+      "gallery": "Choose a design and check your names and date to continue."
+    },
+    "reveal": {
+      "title": "Designed for you",
+      "counter": "Suggestion {current} of {total}",
+      "frameLabel": "Suggestion preview",
+      "like": "I like this design",
+      "another": "Show me another",
+      "all": "See all {count} designs",
+      "none": "No designs are available right now. Please try again later."
+    },
+    "gallery": {
+      "title": "Choose your design",
+      "subtitle": "Every design already shows your names. Open them to see them in full.",
+      "change": "Change",
+      "changeTitle": "Your names and date",
+      "noDate": "Date to be confirmed",
+      "done": "Done",
+      "filterStyle": "Filter by style",
+      "filterColor": "Filter by colour",
+      "all": "All",
+      "allColors": "All colours",
+      "provisional": "Provisional development catalog: final designs are not approved yet.",
+      "empty": "No designs match these filters.",
+      "clearFilters": "Clear filters",
+      "listLabel": "{count, plural, one {# design} other {# designs}}",
+      "selected": "Selected",
+      "open": "View full",
+      "close": "Close",
+      "frameLabel": "Full design preview",
+      "palette": "Palette",
+      "choose": "Choose this design"
     }
   },
   "styles": {
@@ -184,5 +212,17 @@
     "invalidTitle": "Invalid link",
     "invalidText": "The confirmation link is invalid, already used, or expired.",
     "missing": "Open the full link you received by email."
+  },
+  "colors": {
+    "dorado": "Gold",
+    "rojo": "Red",
+    "rosa": "Pink",
+    "naranja": "Orange",
+    "verde": "Green",
+    "celeste": "Sky blue",
+    "azul-noche": "Midnight blue",
+    "lila": "Lilac",
+    "crema": "Cream",
+    "negro": "Black"
   }
 }

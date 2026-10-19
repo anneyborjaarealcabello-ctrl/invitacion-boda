@@ -1,7 +1,7 @@
 "use client";
 
 import { NAME_MAX } from "@inv/template-engine";
-import { STYLE_CATEGORIES, rankTemplates, type Palette, type TemplateManifest } from "@inv/templates";
+import { STYLE_CATEGORIES } from "@inv/templates";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, type RefObject } from "react";
 import { Link } from "@/i18n/navigation";
@@ -149,110 +149,33 @@ export function DateStep(props: {
   );
 }
 
-function formatDate(date: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
-}
-
-/** Vista previa mínima con los tokens de la paleta. No es un diseño definitivo (D-6). */
-function StylePreview({ template, palette, names, dateText }: { template: TemplateManifest; palette: Palette; names: string; dateText: string }) {
-  const tk = palette.tokens;
-  return (
-    <div
-      aria-hidden
-      className="flex aspect-[3/4] flex-col items-center justify-center rounded-field border p-4 text-center"
-      style={{ background: tk.background, borderColor: tk.accent, color: tk.text }}
-    >
-      <span className="mb-2 h-px w-10" style={{ background: tk.accent }} />
-      <span className="text-2xl leading-tight" style={{ color: tk.title, fontFamily: `"${template.fonts.title}", Georgia, serif` }}>
-        {names}
-      </span>
-      <span className="mt-2 text-sm" style={{ fontFamily: `"${template.fonts.body}", Georgia, serif` }}>
-        {dateText}
-      </span>
-      <span className="mt-2 h-px w-10" style={{ background: tk.accent }} />
-    </div>
-  );
-}
-
+/** Estilo preferido (F-013): opcional; solo ordena las propuestas del paso siguiente. */
 export function StyleStep(props: {
   headingRef: RefObject<HTMLHeadingElement | null>;
-  locale: "es" | "en";
-  state: WizardState;
+  category: StyleCategory | null;
   onCategory: (c: StyleCategory | null) => void;
-  onSelect: (templateId: string, paletteId: string) => void;
 }) {
   const t = useTranslations("wizard.style");
   const ts = useTranslations("styles");
-  const { state } = props;
-  const names = `${state.names[0].trim()} & ${state.names[1].trim()}`;
-  const dateText = state.date && !state.noDate ? formatDate(state.date, props.locale) : t("noDateYet");
-  const ranked = rankTemplates(state.category);
-  const options = ranked.flatMap((tpl) => tpl.palettes.map((p) => ({ tpl, p })));
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((o) => o.tpl.id === state.templateId && o.p.id === state.paletteId),
-  );
-
-  // Patrón WAI-ARIA de radiogroup: una sola parada de tabulación y flechas para moverse
-  function onRadioKey(e: React.KeyboardEvent<HTMLDivElement>) {
-    const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    const target = delta !== undefined ? (selectedIndex + delta + options.length) % options.length : e.key === "Home" ? 0 : e.key === "End" ? options.length - 1 : -1;
-    if (target < 0) return;
-    e.preventDefault();
-    const o = options[target];
-    if (!o) return;
-    props.onSelect(o.tpl.id, o.p.id);
-    e.currentTarget.querySelector<HTMLElement>(`[data-testid="style-${o.tpl.id}-${o.p.id}"]`)?.focus();
-  }
-
   return (
     <section>
       <Heading headingRef={props.headingRef}>{t("title")}</Heading>
-      <fieldset className="mb-6">
-        <legend className={`${label} mb-2`}>{t("categoryLabel")}</legend>
-        <div className="flex flex-wrap gap-2">
-          {[...STYLE_CATEGORIES, null].map((c) => {
-            const active = state.category === c;
-            return (
-              <button
-                key={c ?? "none"}
-                type="button"
-                aria-pressed={active}
-                onClick={() => props.onCategory(c)}
-                className={`min-h-10 rounded-full border px-4 text-sm ${active ? "border-primary bg-primary text-white" : "border-line bg-surface"}`}
-              >
-                {c ? ts(c) : t("unknown")}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <h2 className={`${label} mb-1`}>{t("compositionsTitle")}</h2>
-      <p className="mb-3 text-sm text-ink-muted">{t("provisional")}</p>
-      <div role="radiogroup" aria-label={t("compositionsTitle")} onKeyDown={onRadioKey} className="grid grid-cols-2 gap-3 sm:gap-4">
-        {options.map(({ tpl, p }, index) => {
-            const selected = index === selectedIndex;
-            return (
-              <button
-                key={`${tpl.id}:${p.id}`}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                tabIndex={selected ? 0 : -1}
-                data-testid={`style-${tpl.id}-${p.id}`}
-                onClick={() => props.onSelect(tpl.id, p.id)}
-                className={`flex flex-col gap-2 rounded-sheet border-2 p-2 text-left transition ${selected ? "border-primary" : "border-transparent hover:border-line"}`}
-              >
-                <StylePreview template={tpl} palette={p} names={names} dateText={dateText} />
-                <span className="px-1 text-sm font-semibold">{tpl.name[props.locale]}</span>
-                <span className="px-1 text-xs text-ink-muted">
-                  {t("palette")}: {p.name[props.locale]}
-                  {selected && <span className="ml-1 text-primary">· {t("selected")}</span>}
-                </span>
-              </button>
-            );
-          })}
+      <p className="mb-5 text-center text-ink-muted">{t("hint")}</p>
+      <div role="group" aria-label={t("categoryLabel")} className="flex flex-wrap justify-center gap-2">
+        {[...STYLE_CATEGORIES, null].map((c) => {
+          const active = props.category === c;
+          return (
+            <button
+              key={c ?? "none"}
+              type="button"
+              aria-pressed={active}
+              onClick={() => props.onCategory(c)}
+              className={`min-h-11 rounded-full border px-4 text-sm ${active ? "border-primary bg-primary text-white" : "border-line bg-surface"}`}
+            >
+              {c ? ts(c) : t("unknown")}
+            </button>
+          );
+        })}
       </div>
     </section>
   );

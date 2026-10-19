@@ -8,12 +8,13 @@
  * - Cualquier fallo de almacenamiento (modo privado, cuota) se trata como "sin borrador".
  */
 import { invitationDocSchema, isValidTimeZone } from "@inv/template-engine";
-import { STYLE_CATEGORIES, isValidStyle } from "@inv/templates";
+import { COLOR_FILTERS, STYLE_CATEGORIES, isValidStyle } from "@inv/templates";
 import { z } from "zod";
 import { WIZARD_STEPS, type WizardState } from "./wizard";
 
 export const DRAFT_STORAGE_KEY = "inv:draft";
-export const DRAFT_VERSION = 1;
+/** v2 (Fase 3): pasos propuesta/galería y filtros. Los borradores v1 se migran (migrateDraft). */
+export const DRAFT_VERSION = 2;
 export const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface KeyValueStorage {
@@ -32,6 +33,9 @@ const storedStateSchema = z
     category: z.enum(STYLE_CATEGORIES).nullable(),
     templateId: z.string().max(64),
     paletteId: z.string().max(64),
+    revealIndex: z.number().int().min(0).max(1000),
+    galleryCategory: z.enum(STYLE_CATEGORIES).nullable(),
+    galleryColor: z.enum(Object.keys(COLOR_FILTERS) as [string, ...string[]]).nullable(),
     baseDoc: invitationDocSchema.nullable(),
     server: z.object({ slug: z.string().max(80), version: z.number().int().positive() }).nullable(),
     clientRef: z.string().uuid(),
@@ -44,6 +48,26 @@ const envelopeSchema = z.object({
   savedAt: z.number().int().nonnegative(),
   state: storedStateSchema,
 });
+
+/**
+ * Migraciones de versiones anteriores del borrador local. Devuelve el sobre en la versión
+ * actual (aún sin validar) o null si la versión no tiene migración.
+ * - v1 → v2: el paso "estilo" ya no elige diseño (pasa a propuesta/galería): se añaden los
+ *   campos nuevos con valores neutros y se conserva todo lo demás, incluida la selección.
+ */
+export function migrateDraft(json: unknown): unknown {
+  const env = json as { v?: unknown; savedAt?: unknown; state?: Record<string, unknown> } | null;
+  if (!env || typeof env !== "object") return null;
+  if (env.v === DRAFT_VERSION) return env;
+  if (env.v === 1 && env.state && typeof env.state === "object") {
+    return {
+      v: 2,
+      savedAt: env.savedAt,
+      state: { ...env.state, revealIndex: 0, galleryCategory: null, galleryColor: null },
+    };
+  }
+  return null;
+}
 
 export type LoadResult =
   | { status: "none" }
@@ -66,13 +90,13 @@ export function loadDraft(storage: KeyValueStorage | null, now: number = Date.no
     clearDraft(storage);
     return { status: "discarded", reason: "invalid" };
   }
-  const version = (json as { v?: unknown } | null)?.v;
-  if (version !== DRAFT_VERSION) {
-    // Sin migraciones registradas para otras versiones: se descarta de forma controlada
+  const migrated = migrateDraft(json);
+  if (migrated === null) {
+    // Versión desconocida (sin migración registrada): se descarta de forma controlada
     clearDraft(storage);
     return { status: "discarded", reason: "version" };
   }
-  const parsed = envelopeSchema.safeParse(json);
+  const parsed = envelopeSchema.safeParse(migrated);
   if (!parsed.success) {
     clearDraft(storage);
     return { status: "discarded", reason: "invalid" };

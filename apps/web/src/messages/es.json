@@ -99,6 +99,7 @@
       "names": "Nombres",
       "date": "Fecha",
       "style": "Estilo",
+      "design": "Diseño",
       "save": "Guardar"
     },
     "back": "Atrás",
@@ -120,13 +121,9 @@
     },
     "style": {
       "title": "¿Cómo imaginan su boda?",
-      "categoryLabel": "Estilo (opcional)",
-      "unknown": "Todavía no lo sabemos",
-      "compositionsTitle": "Elijan composición y paleta",
-      "provisional": "Catálogo provisional de desarrollo: los diseños definitivos todavía no están aprobados.",
-      "palette": "Paleta",
-      "selected": "Seleccionado",
-      "noDateYet": "Fecha por confirmar"
+      "hint": "Lo usaremos para proponerles diseños. Después podrán ver todos.",
+      "categoryLabel": "Estilo preferido (opcional)",
+      "unknown": "Todavía no lo sabemos"
     },
     "save": {
       "title": "¿Les guardamos el borrador?",
@@ -160,7 +157,38 @@
     "hint": {
       "names": "Escriban los dos nombres para continuar.",
       "date": "Elijan una fecha válida o marquen «Todavía no tenemos fecha».",
-      "style": "Elijan una composición y paleta."
+      "gallery": "Elijan un diseño y revisen sus nombres y fecha para continuar."
+    },
+    "reveal": {
+      "title": "Diseñada para ustedes",
+      "counter": "Propuesta {current} de {total}",
+      "frameLabel": "Vista previa de la propuesta",
+      "like": "Me gusta este diseño",
+      "another": "Quiero ver otro",
+      "all": "Ver los {count} diseños",
+      "none": "No hay diseños disponibles en este momento. Prueben de nuevo más tarde."
+    },
+    "gallery": {
+      "title": "Elijan su diseño",
+      "subtitle": "Todos los diseños ya llevan sus nombres. Ábranlos para verlos completos.",
+      "change": "Cambiar",
+      "changeTitle": "Sus nombres y fecha",
+      "noDate": "Fecha por confirmar",
+      "done": "Listo",
+      "filterStyle": "Filtrar por estilo",
+      "filterColor": "Filtrar por color",
+      "all": "Todos",
+      "allColors": "Todos los colores",
+      "provisional": "Catálogo provisional de desarrollo: los diseños definitivos todavía no están aprobados.",
+      "empty": "No hay diseños con estos filtros.",
+      "clearFilters": "Quitar filtros",
+      "listLabel": "{count, plural, one {# diseño} other {# diseños}}",
+      "selected": "Elegido",
+      "open": "Ver completo",
+      "close": "Cerrar",
+      "frameLabel": "Vista previa del diseño completo",
+      "palette": "Paleta",
+      "choose": "Elegir este diseño"
     }
   },
   "styles": {
@@ -184,5 +212,17 @@
     "invalidTitle": "Enlace no válido",
     "invalidText": "El enlace de confirmación no es válido, ya se usó o caducó.",
     "missing": "Abran el enlace completo que recibieron por correo."
+  },
+  "colors": {
+    "dorado": "Dorado",
+    "rojo": "Rojo",
+    "rosa": "Rosa",
+    "naranja": "Naranja",
+    "verde": "Verde",
+    "celeste": "Celeste",
+    "azul-noche": "Azul noche",
+    "lila": "Lila",
+    "crema": "Crema",
+    "negro": "Negro"
   }
 }

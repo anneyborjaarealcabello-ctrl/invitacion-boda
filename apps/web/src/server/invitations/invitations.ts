@@ -18,6 +18,7 @@ import es from "@/messages/es.json";
 import { generateEditKey, hashEditKey, verifyEditKey } from "../auth/edit-key";
 import { normalizeEmail } from "../couples/couples";
 import type { Mailer } from "../mail/mailer";
+import { assertSelectableTemplate } from "../templates/catalog";
 import { createEmailVerification, verificationUrl } from "./email-verification";
 import { marketFromCountry } from "./market";
 import { baseSlug, uniqueSlug } from "./slug";
@@ -114,6 +115,8 @@ function isUniqueViolation(err: unknown, field: string): boolean {
 
 export async function createDraftInvitation(db: Db, input: CreateInvitationInput, ctx: RequestContext) {
   const doc = validatePayload(input, ctx.now);
+  // Solo plantillas publicadas (no ocultas ni privadas) — F-020
+  await assertSelectableTemplate(db, input.templateId);
   const email = normalizeEmail(input.contact.email);
   const editKey = generateEditKey();
   const ipHash = hashIp(ctx.ip, ctx.hashSecret);
@@ -228,6 +231,8 @@ export async function updateDraft(db: Db, slug: string, editKey: string, input: 
   if (inv.status === "EXPIRED" || inv.status === "SUSPENDED") throw new AppError("FORBIDDEN");
   if (!inv.unlimitedEdits && (inv.editsRemaining ?? 0) <= 0) throw new AppError("FORBIDDEN");
   const doc = validatePayload(input, now);
+  // Cambiar a otra plantilla exige que esté publicada; conservar la actual siempre se permite
+  if (input.templateId !== inv.templateId) await assertSelectableTemplate(db, input.templateId);
 
   const nextVersion = input.version + 1;
   await db.$transaction(async (tx) => {

@@ -29,6 +29,20 @@ export interface DefaultTexts {
   rsvpThanksTitle: string;
   rsvpThanksText: string;
   footerText: string;
+  /** Textos de la vista previa (renderizador, Fase 3). */
+  dateToBeConfirmed: string;
+  placeToBeConfirmed: string;
+  activeWhenPublished: string;
+  photosPlaceholder: string;
+  bankDetails: string;
+  bankHolder: string;
+  bankAlias: string;
+  dresscodeMen: string;
+  dresscodeWomen: string;
+  dresscodeInspiration: string;
+  rsvpSubtitle: string;
+  countdownToday: string;
+  countdownPast: string;
 }
 
 export const DEFAULT_TEXTS: Record<Lang, DefaultTexts> = {
@@ -54,6 +68,19 @@ export const DEFAULT_TEXTS: Record<Lang, DefaultTexts> = {
     rsvpThanksTitle: "¡Gracias!",
     rsvpThanksText: "Hemos recibido su respuesta.",
     footerText: "Con cariño",
+    dateToBeConfirmed: "Fecha por confirmar",
+    placeToBeConfirmed: "Lugar por confirmar",
+    activeWhenPublished: "Se activará al publicar la invitación.",
+    photosPlaceholder: "Aquí aparecerán sus fotos.",
+    bankDetails: "Datos para transferencia",
+    bankHolder: "Titular",
+    bankAlias: "Alias",
+    dresscodeMen: "Ellos",
+    dresscodeWomen: "Ellas",
+    dresscodeInspiration: "Ver inspiración",
+    rsvpSubtitle: "Por favor, confirmen su asistencia.",
+    countdownToday: "¡Es hoy!",
+    countdownPast: "¡Gracias por acompañarnos!",
   },
   en: {
     heroTagline: "We're getting married",
@@ -77,6 +104,19 @@ export const DEFAULT_TEXTS: Record<Lang, DefaultTexts> = {
     rsvpThanksTitle: "Thank you!",
     rsvpThanksText: "We've received your reply.",
     footerText: "With love",
+    dateToBeConfirmed: "Date to be confirmed",
+    placeToBeConfirmed: "Venue to be confirmed",
+    activeWhenPublished: "This will be enabled when the invitation is published.",
+    photosPlaceholder: "Your photos will appear here.",
+    bankDetails: "Bank details",
+    bankHolder: "Account holder",
+    bankAlias: "Alias",
+    dresscodeMen: "For him",
+    dresscodeWomen: "For her",
+    dresscodeInspiration: "See inspiration",
+    rsvpSubtitle: "Please let us know if you can come.",
+    countdownToday: "It's today!",
+    countdownPast: "Thank you for celebrating with us!",
   },
 };
 

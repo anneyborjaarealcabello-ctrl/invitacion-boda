@@ -1,20 +1,26 @@
 "use client";
 
 /**
- * Wizard de creación (S-03, S-15): nombres → fecha → estilo → guardar.
+ * Wizard de creación (S-03, S-04, S-05, S-15): nombres → fecha → estilo preferido →
+ * propuesta (reveal) → galería → guardar.
  * Estado en `wizardReducer` (puro, probado); persistencia local en `draft.ts`;
  * servidor vía `api.ts`. La clave de edición solo vive en memoria (ref).
  */
 import { eventDateBounds } from "@inv/template-engine";
+import { TEMPLATES } from "@inv/templates";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { createDraft, loadServerDraft, newClientRef, readEditLink, updateServerDraft } from "./api";
 import { browserStorage, clearDraft, hasMeaningfulContent, loadDraft, saveDraft } from "./draft";
+import { GalleryStep, RevealStep } from "./design";
 import { DateStep, NamesStep, SaveStep, StyleStep, type SaveOutcome } from "./steps";
 import {
+  PROGRESS_GROUPS,
   WIZARD_STEPS,
   buildDoc,
+  canReach,
+  progressIndex,
   initialWizardState,
   validateStep,
   wizardReducer,
@@ -34,10 +40,13 @@ function browserTimeZone(): string | undefined {
 export function CreateWizard({
   locale,
   privacyPolicyUrl,
+  publishedTemplateIds,
 }: {
   locale: "es" | "en";
   /** Política publicada (F-165). Sin ella no se enlaza ninguna política. */
   privacyPolicyUrl: string | null;
+  /** Plantillas publicadas en BD (no ocultas ni privadas), en su orden — F-020. */
+  publishedTemplateIds: string[];
 }) {
   const t = useTranslations("wizard");
   const tf = useTranslations("fields");
@@ -102,9 +111,20 @@ export function CreateWizard({
     setTouched({});
   }, [state.step, phase]);
 
+  const published = useMemo(
+    () => publishedTemplateIds.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t) => t !== undefined),
+    [publishedTemplateIds],
+  );
+  const selectionPublished = published.some(
+    (t) => t.id === state.templateId && t.palettes.some((p) => p.id === state.paletteId),
+  );
   const errors = validateStep(state, state.step);
-  const hasErrors = Object.keys(errors).length > 0;
+  // En la galería se pueden editar nombres y fecha (F-028): para continuar, todo debe ser válido
+  // y el diseño elegido debe estar publicado
+  const hasErrors =
+    Object.keys(errors).length > 0 || (state.step === "gallery" && (!selectionPublished || !canReach(state, "save")));
   const stepIndex = WIZARD_STEPS.indexOf(state.step);
+  const progress = progressIndex(state.step);
   const touch = useCallback((key: string) => setTouched((t) => (t[key] ? t : { ...t, [key]: true })), []);
 
   const next = useCallback(() => {
@@ -221,19 +241,19 @@ export function CreateWizard({
     errors[key] && (touched[key] || shownNow(key)) ? tf(errors[key] as string) : undefined;
 
   return (
-    <Shell>
+    <Shell wide={state.step === "gallery"}>
       <nav aria-label={t("title")} className="mb-6">
         <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          {t("stepOf", { current: stepIndex + 1, total: WIZARD_STEPS.length })}
+          {t("stepOf", { current: progress + 1, total: PROGRESS_GROUPS.length })}
         </p>
         <ol className="flex justify-center gap-2">
-          {WIZARD_STEPS.map((s, i) => (
-            <li key={s}>
+          {PROGRESS_GROUPS.map((g, i) => (
+            <li key={g}>
               <span
-                aria-current={s === state.step ? "step" : undefined}
-                className={`block h-2 w-10 rounded-full ${i <= stepIndex ? "bg-primary" : "bg-line"}`}
+                aria-current={i === progress ? "step" : undefined}
+                className={`block h-2 w-10 rounded-full ${i <= progress ? "bg-primary" : "bg-line"}`}
               >
-                <span className="sr-only">{t(`steps.${s}`)}</span>
+                <span className="sr-only">{t(`steps.${g}`)}</span>
               </span>
             </li>
           ))}
@@ -275,11 +295,15 @@ export function CreateWizard({
         {state.step === "style" && (
           <StyleStep
             headingRef={headingRef}
-            locale={locale}
-            state={state}
+            category={state.category}
             onCategory={(value) => dispatch({ type: "setCategory", value })}
-            onSelect={(templateId, paletteId) => dispatch({ type: "selectStyle", templateId, paletteId })}
           />
+        )}
+        {state.step === "reveal" && (
+          <RevealStep headingRef={headingRef} locale={locale} state={state} published={published} dispatch={dispatch} />
+        )}
+        {state.step === "gallery" && (
+          <GalleryStep headingRef={headingRef} locale={locale} state={state} published={published} dispatch={dispatch} />
         )}
         {state.step === "save" && (
           <SaveStep
@@ -304,8 +328,9 @@ export function CreateWizard({
               {t("back")}
             </button>
           )}
-          {state.step !== "save" && (
+          {state.step !== "save" && state.step !== "reveal" && (
             <button
+              id="wizard-next"
               type="submit"
               // AT-02: deshabilitado de verdad mientras el paso no es válido; el motivo se explica abajo
               disabled={hasErrors}
@@ -316,7 +341,7 @@ export function CreateWizard({
             </button>
           )}
         </div>
-        {state.step !== "save" && hasErrors && (
+        {state.step !== "save" && state.step !== "reveal" && hasErrors && (
           <p id="next-hint" className="text-center text-sm text-ink-muted">
             {t(`hint.${state.step}`)}
           </p>
@@ -327,6 +352,10 @@ export function CreateWizard({
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-4 py-8 sm:px-6">{children}</main>;
+function Shell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
+  return (
+    <main className={`mx-auto flex min-h-dvh w-full ${wide ? "max-w-4xl" : "max-w-xl"} flex-col justify-center px-4 py-8 sm:px-6`}>
+      {children}
+    </main>
+  );
 }

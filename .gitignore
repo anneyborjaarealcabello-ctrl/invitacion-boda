@@ -20,6 +20,9 @@ apps/web/.dev-mail/
 # PostgreSQL embebido de desarrollo
 packages/db/.dev-pgdata/
 
+# Informes de Lighthouse (contienen rutas locales)
+apps/web/.lighthouse/
+
 # Playwright
 playwright-report/
 test-results/

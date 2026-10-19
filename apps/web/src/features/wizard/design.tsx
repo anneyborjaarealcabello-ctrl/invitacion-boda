@@ -25,8 +25,15 @@ import { previewDoc, validateStep, type WizardAction, type WizardState } from ".
 
 type Dispatch = (a: WizardAction) => void;
 
+/**
+ * Fila de filtros: en móvil una sola línea con desplazamiento horizontal (no empuja los diseños
+ * fuera de la primera pantalla, P1-4); a partir de sm, envuelta y centrada.
+ */
+const filterRow =
+  "-mx-4 flex gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:thin] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0";
+
 const chip = (active: boolean) =>
-  `min-h-10 rounded-full border px-4 text-sm transition ${active ? "border-primary bg-primary text-white" : "border-line bg-surface hover:border-primary"}`;
+  `min-h-10 shrink-0 rounded-full border px-4 text-sm transition ${active ? "border-primary bg-primary text-white" : "border-line bg-surface hover:border-primary"}`;
 
 function Heading({ headingRef, children }: { headingRef: RefObject<HTMLHeadingElement | null>; children: React.ReactNode }) {
   return (
@@ -62,7 +69,7 @@ export function RevealStep(props: {
               {current.template.name[props.locale]} — {current.palette.name[props.locale]}
             </span>
           </p>
-          <PhoneFrame label={t("frameLabel")}>
+          <PhoneFrame size="compact" label={t("frameLabel")}>
             <InvitationView embedded doc={doc} templateId={current.template.id} paletteId={current.palette.id} mode="full" />
           </PhoneFrame>
           <div className="mt-6 flex flex-col gap-3">
@@ -196,7 +203,7 @@ function TemplateCard(props: {
       onClick={props.onOpen}
       data-testid={`card-${template.id}-${palette.id}`}
       data-selected={props.selected || undefined}
-      className={`flex flex-col gap-2 rounded-sheet border-2 bg-surface p-2 text-left transition hover:border-primary ${props.selected ? "border-primary" : "border-transparent"}`}
+      className={`flex w-full flex-col gap-2 rounded-sheet border-2 bg-surface p-2 text-left transition hover:border-primary ${props.selected ? "border-primary" : "border-transparent"}`}
     >
       <div className="aspect-[2/3] overflow-hidden rounded-field border border-line">
         <InvitationView embedded doc={props.doc} templateId={template.id} paletteId={palette.id} mode="card" label={`${template.name[props.locale]} — ${palette.name[props.locale]}`} />
@@ -242,7 +249,7 @@ function FullViewDialog(props: {
               ×
             </button>
           </div>
-          <PhoneFrame label={t("frameLabel")}>
+          <PhoneFrame size="compact" label={t("frameLabel")}>
             <InvitationView embedded doc={props.doc} templateId={template.id} paletteId={props.open.paletteId} mode="full" />
           </PhoneFrame>
           <div role="radiogroup" aria-label={t("palette")} className="flex flex-wrap justify-center gap-2">
@@ -304,14 +311,14 @@ export function GalleryStep(props: {
         <NamesChip locale={props.locale} state={state} dispatch={dispatch} />
       </div>
 
-      <div role="group" aria-label={t("filterStyle")} className="mb-3 flex flex-wrap justify-center gap-2">
+      <div role="group" aria-label={t("filterStyle")} className={`mb-3 ${filterRow}`}>
         {([null, ...STYLE_CATEGORIES] as (StyleCategory | null)[]).map((c) => (
           <button key={c ?? "all"} type="button" aria-pressed={state.galleryCategory === c} onClick={() => dispatch({ type: "setGalleryCategory", value: c })} className={chip(state.galleryCategory === c)}>
             {c ? ts(c) : t("all")}
           </button>
         ))}
       </div>
-      <div role="group" aria-label={t("filterColor")} className="mb-5 flex flex-wrap items-center justify-center gap-2">
+      <div role="group" aria-label={t("filterColor")} className={`mb-5 items-center ${filterRow}`}>
         <button type="button" aria-pressed={state.galleryColor === null} onClick={() => dispatch({ type: "setGalleryColor", value: null })} className={chip(state.galleryColor === null)}>
           {t("allColors")}
         </button>
@@ -325,7 +332,7 @@ export function GalleryStep(props: {
               aria-label={tc(c)}
               title={tc(c)}
               onClick={() => dispatch({ type: "setGalleryColor", value: c })}
-              className={`size-10 rounded-full border-2 ${active ? "border-primary ring-2 ring-primary ring-offset-2" : "border-line"}`}
+              className={`size-10 shrink-0 rounded-full border-2 ${active ? "border-primary ring-2 ring-primary ring-offset-2" : "border-line"}`}
               style={{ background: COLOR_FILTERS[c] }}
             />
           );
@@ -355,7 +362,7 @@ export function GalleryStep(props: {
           </button>
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" aria-label={t("listLabel", { count: options.length })}>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" aria-label={t("listLabel", { count: options.length })}>
           {options.map((o) => (
             <li key={`${o.template.id}:${o.palette.id}`}>
               <TemplateCard

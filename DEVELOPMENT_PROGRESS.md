@@ -210,6 +210,20 @@ Alcance autorizado: catálogo provisional 4×2 (D-6 sigue abierta), reveal (F-01
 
 **Revisión de código** (sin defectos adicionales): el renderizador escapa todo texto de usuario y solo inserta la salida del markdown seguro; las variables CSS solo reciben hex validados y fuentes de la lista cerrada; los medios solo aceptan https o `/uploads/`; los enlaces externos llevan `rel="noopener noreferrer"`; el catálogo público no expone campos internos y la caché pública no afecta a la seguridad porque el servidor revalida la plantilla al guardar; el borrador v2 se valida tras migrar y rechaza un v1 manipulado; la vista completa usa `<dialog>` nativo (foco atrapado, Escape, devolución del foco, probado en e2e).
 
+## Correcciones de UX tras la auditoría competitiva (sin commit)
+
+Informe: [docs/AUDITORIA_COMPETITIVA_FASE3.md](docs/AUDITORIA_COMPETITIVA_FASE3.md). Autorizadas P1-1…P1-4; las decisiones de reordenar fases y de alcance siguen abiertas.
+
+| # | Corrección | Evidencia |
+|---|---|---|
+| P1-1 | Acción principal de la propuesta visible sin desplazar (marco `compact`) | e2e `ux-audit.spec.ts`; falla con `3693491` |
+| P1-2 | "Elegir este diseño" visible en el diálogo sin desplazar | ídem |
+| P1-3 | Tarjetas a ancho de columna; 4 columnas desde `lg` | ídem |
+| P1-4 | Filtros en fila desplazable en móvil; ≥ 50 % de la primera fila visible (0 % → 66 % en 375×667) | ídem |
+
+Resultados: lint/tipos 4/4 · 200 unitarias · 37 integración · **62 e2e** · axe 0 · Lighthouse `/crear` 97/100 (rend.), 100 (accesibilidad y buenas prácticas).
+Contrapartida: el marco compacto recorta la portada en la propuesta (se ve desplazando dentro del marco).
+
 ## Incidencias conocidas
 
 | # | Incidencia | Impacto | Estado |

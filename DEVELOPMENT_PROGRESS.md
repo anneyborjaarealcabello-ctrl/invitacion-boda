@@ -10,10 +10,11 @@
 
 | Herramienta | Versión | Nota |
 |---|---|---|
-| Node.js | 24.20.0 (LTS de winget) | Se pidió la 22; winget instala la LTS vigente. `engines: >=22`; CI usa 22 |
+| Node.js | 24.20.0 (LTS de winget) | `engines: >=22`; CI usa 22 |
 | pnpm | 10.18.0 | Instalado globalmente con npm |
-| Git | 2.55.0 | Repositorio inicializado (rama `main`), sin commits todavía |
-| PostgreSQL | 16.14 (paquete npm `embedded-postgres`, fijado) | D-2 resuelta: sin instalación en el sistema. Docker falló (sin WSL 2) y la descarga de EnterpriseDB devuelve 403 |
+| Git | 2.55.0 | Rama `main`, sin remoto (D-11) |
+| PostgreSQL | 16.14 (paquete npm `embedded-postgres`, fijado) | D-2 resuelta: sin instalación en el sistema |
+| Navegador e2e | Microsoft Edge del sistema (`channel: "msedge"`) | Sin descargar binarios de Playwright |
 
 ### Cómo arrancar el entorno local
 
@@ -30,76 +31,165 @@ pnpm db:seed
 pnpm dev
 ```
 
-El `.env` de la raíz se generó con secretos aleatorios y Git lo ignora (`.env.example` documenta las variables). Datos de la BD en `packages/db/.dev-pgdata/` (ignorado).
+Acceso al panel en desarrollo: en `/acceso`, usar `dev-pareja-a@example.test` o `dev-pareja-b@example.test`; el correo con el enlace queda en `apps/web/.dev-mail/` (no se envía nada).
 
-### Verificaciones ejecutadas (19/10/2026)
+Pruebas: `pnpm test` (unitarias) · `pnpm test:int` (integración, requiere `db:start`) · `pnpm --filter @inv/web build` y luego `pnpm test:e2e` (requiere `db:start`, migración y seed).
+
+`.env` en la raíz con secretos aleatorios, ignorado por Git (`.env.example` documenta las variables). Datos de la BD en `packages/db/.dev-pgdata/` (ignorado).
+
+### Verificaciones ejecutadas (19/10/2026, cierre de auditoría de Fases 1 y 2)
 
 | Comando | Resultado |
 |---|---|
-| `pnpm test` | ✅ 101 pruebas (74 template-engine + 27 web), 0 fallos |
-| `pnpm db:test` (integración con PostgreSQL real) | ✅ 5 pruebas: doc JSON, slug único, RSVP sin duplicar, cascada, webhook idempotente |
-| Cobertura template-engine | ✅ 99,3 % líneas · 95,0 % ramas (umbral RNF-10: 70 %) |
-| `pnpm typecheck` | ✅ 3/3 paquetes |
-| `pnpm lint` | ✅ 0 errores, 0 avisos |
-| `prisma validate` / `prisma format --check` | ✅ |
-| Migración `20261019000000_init` aplicada | ✅ `migrate diff` BD ↔ esquema: sin diferencias |
-| Seed de desarrollo | ✅ 4 plantillas `dev-*` y 2 precios, todos `isDevData` |
-| `pnpm build` (Next.js 15.5) | ✅ — ⚠ una política de Control de Aplicaciones de Windows bloquea el binario nativo SWC (`@next/swc-win32-x64-msvc`); Next usa el respaldo WASM y la compilación es más lenta. No se ha tocado la política del sistema |
+| `pnpm lint` | ✅ 4/4 paquetes, 0 errores, 0 avisos |
+| `pnpm typecheck` | ✅ 4/4 paquetes |
+| `pnpm test` | ✅ 164 pruebas (77 template-engine + 8 templates + 79 web) |
+| Cobertura template-engine | ✅ 99,3 % líneas · 95,3 % ramas (umbral RNF-10: 70 %) |
+| `pnpm db:test` | ✅ 5 pruebas de integración (PostgreSQL real) |
+| `pnpm --filter @inv/web test:int` | ✅ 27 pruebas de integración (acceso/AT-23, borradores, INC-9, A-5) |
+| `pnpm test:e2e` (Playwright + Edge) | ✅ 38 pruebas (19 escenarios × escritorio y móvil), 0 clics forzados |
+| `pnpm --filter @inv/web build` | ✅ ⚠ respaldo WASM (INC-1) |
+| Migraciones (4) | ✅ `migrate status`: al día; `migrate diff` BD ↔ esquema: sin diferencias |
+| Archivos sensibles pendientes en Git | ✅ 85 archivos revisados: sin `.env`, secretos, tokens, correos de desarrollo ni datos de BD |
 
-Nota: `prisma migrate dev` se queda esperando entrada en esta terminal no interactiva; las migraciones se generan con `prisma migrate diff --script` y se aplican con `migrate deploy`.
-
-## Fase 1 · Configuración, arquitectura, autenticación y BD — 🟡
+## Fase 1 · Configuración, arquitectura, autenticación y BD — ✅
 
 | Tarea | Estado | Evidencia |
 |---|---|---|
-| Monorepo pnpm + Turborepo + config TS strict compartida | ✅ | `package.json`, `turbo.json`, `packages/config` |
-| `packages/template-engine`: esquema `InvitationDoc` (Zod) | ✅ | `schema.test.ts` (13) |
-| Validación estricta de fecha del evento (corrige C-4: año 0027) | ✅ | `date.test.ts` (14), `validateDocForSave` |
-| Conversión de hora civil + zona IANA a UTC (horario de verano) | ✅ | `date.test.ts` |
-| Reglas de secciones: portada fija, orden, on/off, secciones nuevas apagadas (BL-1.2/1.3) | ✅ | `sections.test.ts` (9) |
-| Reglas derivadas: monograma, hashtag, caja bancaria, copiar IBAN, "el más elegido", checklist (BL-1.5…1.11, BL-8, BL-16) | ✅ | `rules.test.ts` (16) |
-| Markdown ligero seguro contra XSS (BL-1.4) | ✅ | `markdown-lite.test.ts` (10) |
-| Generador .ics RFC 5545 con alarma −1 día (BL-1.8, AT-20) | ✅ | `ics.test.ts` (8) |
-| Textos por defecto propios es/en + creación de documento (BL-1.1) | ✅ | `defaults.test.ts` (4) |
-| Contrato único de errores API + `withErrors` + `readJson` | ✅ | `errors.test.ts` (7) |
-| `editKey` 128 bits, hash SHA-256, comparación en tiempo constante | ✅ | `edit-key.test.ts` (4) |
-| Slugs únicos para invitaciones | ✅ | `slug.test.ts` (5) |
-| `apps/web` Next.js 15 + Tailwind v4 + next-intl (es/en) + cabeceras de seguridad | ✅ | build + `messages.test.ts` (2) + `health/route.test.ts` (1) |
-| Esquema Prisma MVP (ajustes §5 del plan) | ✅ | Migración aplicada + `db.test.ts` (5) |
-| Seed de desarrollo (plantillas/precios marcados `isDevData`) | ✅ | Ejecutado |
-| PostgreSQL de desarrollo embebido (`pnpm db:start`) | ✅ | Arranca, crea la BD y escucha solo en localhost |
-| Validación de variables de entorno (`env.ts`) | ✅ | `env.test.ts` (6) |
-| Mailer de desarrollo (escribe en `.dev-mail/`, nunca envía) | ✅ | `mailer.test.ts` (2) |
-| Auth.js con magic link para el panel | ⬜ | Desbloqueado: siguiente tarea |
-| Playwright (e2e) configurado | ⬜ | |
-| CI GitHub Actions | 🟡 | `.github/workflows/ci.yml` escrito; no ejecutado (no hay remoto, D-11) |
+| Monorepo pnpm + Turborepo + TS strict compartido | ✅ | `package.json`, `turbo.json`, `packages/config` |
+| `InvitationDoc` (Zod) + reglas BL-1.x + markdown seguro + .ics | ✅ | template-engine (77 pruebas) |
+| Validación estricta de fecha (corrige C-4) + días hasta el evento en su zona horaria | ✅ | `date.test.ts` (17) |
+| Contrato de errores, entorno validado (`APP_ENV` ≠ `NODE_ENV`), `editKey`, slugs | ✅ | `errors`, `env`, `edit-key`, `slug` tests |
+| Esquema Prisma MVP, migración, seed de desarrollo (2 parejas `dev-*@example.test`) | ✅ | `db.test.ts` (5) |
+| **Auth.js v5 con enlace mágico** (adaptador Prisma, sesiones en BD, token de un solo uso, 15 min) | ✅ | `magic-link.test.ts` (6) + e2e |
+| Sin enumeración de cuentas: mismo resultado para emails desconocidos, sin correo | ✅ | `magic-link.test.ts` + e2e |
+| Vinculación `User` ↔ `Couple` idempotente y sin reasignación | ✅ | `access.int.test.ts` |
+| Límite de solicitudes de enlace (10/15 min por IP, 3/15 min por email) | ✅ | `rate-limit.test.ts` (4) |
+| Correo del enlace en es/en según el idioma de la página | ✅ | `magic-link.test.ts` + e2e en inglés |
+| **Panel protegido** `/[locale]/panel`: redirección sin sesión; listado solo propio | ✅ | e2e + `access.int.test.ts` |
+| Resumen `/[locale]/panel/[slug]` y API `GET /api/v1/panel/:slug/summary` (endpoint #22) | ✅ | `panel.test.ts` (5) + e2e |
+| **AT-23**: otra pareja → 403 (página y API); inexistente → 404; sin sesión → 401 (API) / redirección (página) | ✅ | e2e + integración |
+| Cierre de sesión | ✅ | e2e |
+| **Playwright** con pruebas de humo (arranque, rutas es/en, acceso, panel, denegación, sin errores JS) | ✅ | `tests/e2e/smoke.spec.ts` |
+| CI GitHub Actions | 🟡 | Escrito; no ejecutado (sin remoto, D-11). No incluye aún integración ni e2e (requieren BD en CI) |
 
-Nota: la página de inicio es provisional y no tiene botones ni enlaces a funciones inexistentes.
+### Criterios de aceptación de la Fase 1
 
-### Bloqueos
+| ID | Alcance verificado | Estado |
+|---|---|---|
+| AT-23 | Acceso con enlace mágico, "N confirmados" con 7 sí / 3 no, estado del borrador, 403 a otra pareja | ✅ parcial: falta el XLSX (Fase 10) y el estado "Publicada y activa" (Fase 7) |
 
-Ninguno activo.
+## Fase 2 · Creación inicial — ✅
+
+| Tarea | Estado | Evidencia |
+|---|---|---|
+| `packages/templates`: catálogo **provisional** 4 composiciones × 2 paletas (`dev-*`, `isDevData`), contraste AA validado | ✅ | `templates/index.test.ts` (8) |
+| Migraciones: `Invitation.paletteId` (con relleno de filas existentes) y `Invitation.clientRef` único | ✅ | migraciones `…120000`, `…130000`; sin drift |
+| Máquina de estados del wizard (nombres → fecha → estilo → guardar), pura | ✅ | `wizard.test.ts` (18) |
+| Paso Nombres: obligatorios, recorte, máx. 40, errores específicos, atrás/continuar | ✅ | unit + e2e (AT-02) |
+| Paso Fecha: validación C-4, "Todavía no tenemos fecha", zona IANA del navegador editable | ✅ | unit + e2e (AT-03) |
+| Paso Estilo: 8 estilos opcionales que ordenan las propuestas; composición + paleta; el doc no cambia al cambiar de estilo | ✅ | unit (RF-03/AT-05) + e2e |
+| Borrador local versionado y validado, caducidad 30 días, sin secretos, tolerante a fallos de almacenamiento | ✅ | `draft.test.ts` (10) + e2e |
+| Modal "Reanudar / Empezar de nuevo" (conserva nombres) | ✅ | e2e (AT-11) |
+| `POST /api/v1/invitations` (#5): Zod, pareja, consentimiento con versión de texto, slug único, `editKey` 128 bits (solo hash), versión 1, auditoría, correo con enlace privado, idempotencia por `clientRef` (409 DUPLICATE) | ✅ | `invitations.int.test.ts` + e2e |
+| `GET /api/v1/invitations/:slug` (#6) con `Authorization: EditKey` | ✅ | int + e2e |
+| `PUT /api/v1/invitations/:slug` (#7) con `docVersion` → 409 en conflicto, historial de versiones | ✅ | int + e2e (dos "dispositivos") |
+| Enlace privado de edición: clave en el fragmento `#k=`, se borra de la barra al abrir; abre el borrador en otro dispositivo | ✅ | e2e (AT-11 servidor) |
+| Integración con Fase 1: tras **verificar su email** (INC-9), la pareja entra al panel con enlace mágico y ve su borrador | ✅ | int + e2e (es/en) |
+| Rate-limit: creación 20/h por IP; lectura/edición 120/10 min por IP | ✅ | código; limitador probado en unit |
+
+### Criterios de aceptación de la Fase 2
+
+| ID | Alcance verificado | Estado |
+|---|---|---|
+| AT-01 | Nombres en todas las propuestas (8) y en `localStorage`. *Alcance Fase 2: propuestas del catálogo provisional; la galería y el "reveal" son Fase 3* | ✅ |
+| AT-02 | Segundo nombre vacío ⇒ no avanza (botón `aria-disabled` + mensaje); 41 caracteres ⇒ 40 | ✅ |
+| AT-03 | 0027-06-26 ⇒ "Introduce una fecha válida…" y no se guarda (cliente y servidor); 2027-09-18 llega al doc | ✅ (la cuenta regresiva de la preview es Fase 4/8) |
+| AT-11 | Reanudar, empezar de nuevo conservando nombres, y abrir el borrador del servidor en otro dispositivo | ✅ |
+
+### Decisiones de la Fase 2 [P]
+
+- El consentimiento para **guardar** el borrador es solo el de privacidad; el de inicio inmediato/pérdida del desistimiento se pide al **pagar** (S-10, Fase 7).
+- `GET/PUT` con clave incorrecta o slug inexistente devuelven el mismo 404 (no confirman qué slugs existen). Sin cabecera `EditKey` ⇒ 401.
+- AT-02 dice "botón deshabilitado": se usa `aria-disabled` (se anuncia como deshabilitado y no avanza) para que, al pulsarlo, la persona vea qué falta.
+- La paleta se guarda en `Invitation.paletteId`, fuera del documento, igual que `templateId` (RF-03).
+- La clave de edición solo vive en memoria; al recargar, para guardar cambios hay que volver a abrir el enlace del correo (mensaje explícito).
+
+## Auditoría técnica previa al commit (19/10/2026)
+
+| # | Criticidad | Hallazgo | Corrección | Prueba |
+|---|---|---|---|---|
+| A-1 | Alta | La casilla de privacidad citaba una "política provisional" inexistente y había opt-in de marketing sin marca (D-3) | Consentimiento de finalidad concreta; política solo enlazada si `PRIVACY_POLICY_URL` (obligatoria en producción); aviso explícito en desarrollo; casilla de marketing retirada; `textVersion = draft-email-consent-v1\|policy:<versión\|none>` | `env.test.ts`, `invitations.int.test.ts`, e2e |
+| A-2 | Media | Enlace mágico construido con Host/X-Forwarded-Host (con `trustHost`): detrás de ciertos proxys permitiría enviar un token válido hacia un dominio ajeno. No explotable con `next start` (sonda HTTP en bruto) | `AUTH_URL` fijado a `APP_URL`; no se envía ningún enlace cuyo origen difiera de `APP_URL` | `magic-link.test.ts`, `security.spec.ts` |
+| A-3 | Media | Botón "Continuar" con `aria-disabled` pero activo: señal contradictoria para lectores de pantalla; las pruebas lo ocultaban con clics forzados | `disabled` real + motivo asociado (`aria-describedby`) + errores al salir del campo; sin clics forzados en e2e | e2e AT-02/AT-03 |
+| A-8 (INC-9) | Media | Un tercero podía insertar borradores en el panel de otra pareja usando su email | Verificación de titularidad con token de un solo uso (ver "Cierre de la auditoría") | int + e2e |
+| A-4 | Media | `POST /invitations` envía correo a cualquier dirección; límite solo por IP (falsificable vía `X-Forwarded-For` sin proxy de confianza) | Límite adicional por destinatario (5/h) | código (limitador probado en unit) |
+| A-5 | Baja | Plantilla del catálogo ausente en BD ⇒ error de clave foránea ⇒ 500 | Se traduce a `VALIDATION templateId` | `missing-template.int.test.ts` (HTTP real) |
+| A-6 | Baja | `radiogroup` de estilos sin navegación con flechas ni tabulación única | Patrón WAI-ARIA (tabindex itinerante, flechas, Inicio/Fin) | e2e |
+| A-7 | Baja | Al cargar el wizard, el foco saltaba del primer campo al título | Foco al título solo al cambiar de paso | e2e A-7 (escritorio y móvil) |
+
+### Cierre de la auditoría (INC-9, A-5, A-7)
+
+**INC-9 — verificación de titularidad del email (resuelta).**
+
+- `POST /api/v1/invitations` crea el borrador **sin pareja** (`coupleId = null`) y sin crear ni modificar ninguna `Couple`; devuelve el `editKey` (edición sin cuenta, igual que antes).
+- Se crea un `EmailVerification`: token de 256 bits (solo se guarda su SHA-256), caducidad 24 h, un solo uso, con el consentimiento dado (versión de texto, fecha, IP hasheada). El token solo viaja en el correo, en el fragmento `#t=`.
+- `/[locale]/verificar`: abrir el enlace no verifica; hay que pulsar "Confirmar" (POST, acción de servidor con límite 20/10 min por IP). La confirmación es atómica (`updateMany … usedAt = null AND expiresAt > now`): solo entonces se crea/reutiliza la pareja, se vincula el borrador (solo si no tenía pareja), se registra el `ConsentRecord` con la fecha original y se audita.
+- Errores genéricos (inválido = caducado = usado); la respuesta de `POST` es idéntica exista o no la cuenta del email.
+- Ataques que impide: insertar borradores en el panel de otra pareja escribiendo su email; convertir un email ajeno en cuenta con acceso al panel; reutilizar o adivinar tokens; consumir el token mediante escáneres de enlaces; carreras de doble confirmación.
+- Pruebas: `invitations.int.test.ts` (titular verifica, tercero no inserta, caducado, reutilizado, simultáneo, borrador eliminado, idioma del correo), `email-verification.test.ts` (3), e2e en es y en (flujo completo, ataque con email de pareja existente, recuperación del borrador local antes de verificar, sin panel antes de verificar, token reutilizado y falso).
+- Además: el formulario de verificación ahora reacciona a cambios del fragmento (`hashchange`).
+
+**A-5 — prueba añadida.** `missing-template.int.test.ts` invoca el route handler real de `POST /api/v1/invitations` con una plantilla del catálogo eliminada temporalmente de la BD: 400, `{error:{code:"VALIDATION", fields:{templateId:"invalid_style"}}}`, `x-request-id`, sin detalles internos y sin registros parciales (invitación, verificación, pareja, log de correo). La plantilla se restaura desde su manifiesto.
+
+**A-7 — prueba añadida.** e2e (escritorio y móvil): foco inicial en "Nombre 1"; Tab/Enter por teclado; al cambiar de paso (adelante y atrás) el foco pasa al título; Tab desde el título llega al primer control. Sin clics forzados.
+
+**Infraestructura de pruebas.** `tests/e2e/fixtures.ts`: cada prueba simula una IP de cliente propia (cabecera `X-Forwarded-For`, rango de documentación) para que los limitadores reales por IP no se agoten entre pruebas. Tercera pareja de desarrollo `dev-pareja-c@example.test` para la prueba de INC-9.
+
+**Archivos de este cierre.** Nuevos: `packages/db/prisma/migrations/20261019140000_email_verification/`, `apps/web/src/server/invitations/email-verification.ts` (+ `.test.ts`), `apps/web/app/[locale]/verificar/{page.tsx,verify-form.tsx,actions.ts}`, `apps/web/src/server/invitations/missing-template.int.test.ts`, `apps/web/tests/e2e/fixtures.ts`. Modificados: `schema.prisma`, `seed.ts`, `invitations.ts`, `invitations.int.test.ts`, `messages/{es,en}.json`, wizard (`api.ts`, `api.test.ts`, `create-wizard.tsx`, `steps.tsx`, sin `marketingOptIn`), specs e2e y `helpers.ts`.
+
+Verificado sin cambios: sesiones en BD con cookies httpOnly/SameSite; tokens de un solo uso y 15 min; sin enumeración de cuentas; aislamiento 403/404/401; `editKey` solo hasheado y comparado en tiempo constante; 409 por `docVersion`; migraciones `paletteId` (NOT NULL, todas las filas válidas) y `clientRef` (único, nulos permitidos); `.env`, `.dev-mail`, `.dev-pgdata`, `test-results` y `.next` ignorados; ningún secreto en los 77 archivos pendientes.
+
+## Incidencias conocidas
+
+| # | Incidencia | Impacto | Estado |
+|---|---|---|---|
+| INC-1 | Una política de Control de Aplicaciones de Windows bloquea el binario SWC nativo de Next | Build ~5 min con WASM | Documentada; no se toca la política |
+| INC-2 | `prisma migrate dev` espera entrada en terminal no interactiva | Migraciones con `migrate diff --script` + `migrate deploy` | Procedimiento documentado |
+| INC-3 | El limitador de frecuencia es en memoria (un proceso) | Con varias instancias no compartiría contadores | Sustituir por Redis al desplegar (D-10) |
+| INC-4 | En producción (`APP_ENV=production`) no hay proveedor de correo: falla de forma explícita | Bloquea despliegue real | Pendiente D-10 (Resend) |
+| INC-5 | No existe todavía la política de privacidad (F-165) | La app no arranca en producción sin `PRIVACY_POLICY_URL`; en desarrollo hay aviso explícito | Requiere marca/operador (D-3) y revisión legal |
+| INC-8 | La IP de los limitadores sale de `X-Forwarded-For`/`X-Real-IP`, fiables solo detrás de un proxy que las sobrescriba (p. ej. Vercel) | En despliegue propio sin proxy, el límite por IP se puede eludir (los límites por email siguen activos) | Configurar al elegir plataforma (D-10) |
+| INC-9 | ~~Borradores insertables en el panel ajeno~~ | — | ✅ Resuelta: verificación de titularidad del email |
+| INC-11 | No hay reenvío del correo de verificación: si caduca (24 h) o el envío falla, el borrador sigue editable con `editKey` pero no puede vincularse al panel | Baja: el usuario debe volver a guardar desde el wizard | Añadir "reenviar verificación" (fuera del alcance de este cierre) |
+| INC-12 | El destinatario de un email ajeno recibe un correo no solicitado (5/h por destinatario) y podría confirmarlo por error | Baja: el correo indica que puede ignorarse; confirmar requiere un paso explícito | Revisar textos con legal (F-165) |
+| INC-10 | La migración `…120000` asigna `'default'` (paleta no válida) a plantillas desconocidas | Hoy ninguna fila afectada (solo plantillas `dev-*`) | Revisar si se importan datos externos |
+| INC-6 | Las pruebas e2e dejan en la BD de desarrollo parejas `e2e-*@example.test` | Solo datos de desarrollo identificables | Pendiente limpieza automática al montar CI con BD efímera |
+| INC-7 | Las fuentes de las plantillas (Google Fonts) aún no se cargan: las vistas previas usan fuentes de respaldo | Vista previa menos fiel | Se cargarán auto-alojadas en Fase 3 |
 
 ## Fases
 
 | Fase | Estado | Notas |
 |---|---|---|
-| 1 · Configuración, arquitectura, auth, BD | 🟡 | Ver tabla arriba |
-| 2 · Creación inicial | ⬜ | La validación de nombres y fecha ya existe en el motor |
-| 3 · Catálogo y sistema de diseño | ⬜ | |
+| 1 · Configuración, arquitectura, auth, BD | ✅ | Ver arriba |
+| 2 · Creación inicial | ✅ | Ver arriba |
+| 3 · Catálogo y sistema de diseño | ⬜ | Bloqueo parcial: catálogo definitivo depende de D-6 (arte aprobado) |
 | 4 · Editor visual | ⬜ | |
 | 5 · Secciones dinámicas | ⬜ | Reglas de secciones ya probadas en el motor |
 | 6 · Guardado, historial, vista previa | ⬜ | |
 | 7 · Publicación y pagos | ⬜ | |
 | 8 · Invitación pública | ⬜ | .ics ya disponible en el motor |
 | 9 · RSVP y regalos | ⬜ | |
-| 10 · Panel y avanzadas | ⬜ | |
-| 11 · Internacionalización | 🟡 | Rutas `[locale]` y mensajes es/en con paridad de claves probada |
+| 10 · Panel y avanzadas | 🟡 | Login, resumen y aislamiento hechos en Fase 1 |
+| 11 · Internacionalización | 🟡 | es/en con paridad de claves probada |
 | 12 · Pruebas, optimización, despliegue | ⬜ | |
 
 ## Decisiones técnicas tomadas
 
-- Prisma 6.19 (no 7/8): el esquema del análisis está en formato Prisma 6; actualizar será una tarea aparte.
-- Fechas del evento como fecha civil + hora + zona IANA; .ics en UTC (evita bloque VTIMEZONE).
-- Hashtag por defecto sin marca: `#LuciaYTomas` (el original antepone su marca) [P].
+- Prisma 6.19 (no 7/8): el esquema del análisis está en formato Prisma 6.
+- Auth.js `5.0.0-beta.32` fijado (v5 sigue en beta en npm); sesiones en BD, no JWT.
+- `APP_ENV` separa el entorno lógico del modo de compilación: permite e2e sobre build de producción con adaptadores locales.
+- Fechas del evento como fecha civil + hora + zona IANA; .ics en UTC.
+- Hashtag por defecto sin marca: `#LuciaYTomas` [P].
 - RSVP: deduplicación por email; sin email, por nombre normalizado [P].
+- Pareja ajena → 403 (AT-23), aunque revela que el slug existe; los slugs serán públicos al publicar.

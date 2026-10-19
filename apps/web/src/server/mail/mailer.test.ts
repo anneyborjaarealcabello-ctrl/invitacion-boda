@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DevFileMailer, assertSendable } from "./mailer";
+import { DevFileMailer, assertSendable, createMailer } from "./mailer";
 
 let dir: string;
 beforeEach(async () => {
@@ -21,6 +21,13 @@ describe("DevFileMailer", () => {
     expect(files).toEqual([`${id}.json`]);
     const saved = JSON.parse(await readFile(join(dir, files[0]!), "utf8"));
     expect(saved).toMatchObject({ devOnly: true, ...msg });
+  });
+
+  it("en desarrollo/test usa el mailer de archivos y en producción falla de forma explícita", () => {
+    expect(createMailer({ APP_ENV: "development" })).toBeInstanceOf(DevFileMailer);
+    expect(createMailer({ APP_ENV: "test" })).toBeInstanceOf(DevFileMailer);
+    expect(() => createMailer({ APP_ENV: "production" })).toThrow(/D-10/);
+    expect(() => createMailer({ APP_ENV: "staging" })).toThrow(/D-10/);
   });
 
   it("rechaza destinatarios inválidos y cabeceras inyectadas", () => {

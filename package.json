@@ -15,6 +15,8 @@
     "db:migrate": "pnpm --filter @inv/db migrate:dev",
     "db:seed": "pnpm --filter @inv/db seed",
     "db:test": "pnpm --filter @inv/db test:db",
+    "test:int": "pnpm --filter @inv/db test:db && pnpm --filter @inv/web test:int",
+    "test:e2e": "pnpm --filter @inv/web test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

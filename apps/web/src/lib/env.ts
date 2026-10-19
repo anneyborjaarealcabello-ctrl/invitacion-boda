@@ -13,6 +13,11 @@ const optional = z
 export const serverEnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    /**
+     * Entorno lógico de la app, independiente de NODE_ENV (que solo indica modo de compilación):
+     * permite ejecutar una build de producción en local (e2e) con adaptadores de desarrollo.
+     */
+    APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
     DATABASE_URL: z
       .string()
       .min(1, "required")
@@ -23,14 +28,20 @@ export const serverEnvSchema = z
       (v) => v === undefined || Buffer.from(v, "base64").length === 32,
       "32_bytes_base64",
     ),
+    // Política de privacidad publicada (F-165). Sin ella no se enlaza ninguna "política":
+    // la casilla de consentimiento describe solo la finalidad concreta. Obligatoria en producción.
+    PRIVACY_POLICY_URL: optional.refine((v) => v === undefined || /^https?:\/\/\S+$/.test(v), "url"),
+    PRIVACY_POLICY_VERSION: optional,
     RESEND_API_KEY: optional,
     STRIPE_SECRET_KEY: optional,
     STRIPE_WEBHOOK_SECRET: optional,
   })
   .superRefine((env, ctx) => {
-    // En producción los secretos de seguridad son obligatorios
-    if (env.NODE_ENV !== "production") return;
-    for (const key of ["AUTH_SECRET", "DATA_ENCRYPTION_KEY"] as const) {
+    // AUTH_SECRET siempre: firma sesiones y hashea tokens de enlace mágico
+    if (!env.AUTH_SECRET) ctx.addIssue({ code: "custom", path: ["AUTH_SECRET"], message: "required" });
+    // En producción el resto de secretos y servicios reales son obligatorios
+    if (env.APP_ENV !== "production") return;
+    for (const key of ["DATA_ENCRYPTION_KEY", "RESEND_API_KEY", "PRIVACY_POLICY_URL", "PRIVACY_POLICY_VERSION"] as const) {
       if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: "required_in_production" });
     }
     if (!env.APP_URL.startsWith("https://")) {

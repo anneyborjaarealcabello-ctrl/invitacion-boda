@@ -6,7 +6,65 @@
   "home": {
     "title": "Digital wedding invitations",
     "subtitle": "We're building the platform. Soon you'll be able to create your invitation here.",
-    "devNotice": "Development environment — no features are available yet."
+    "devNotice": "Development environment — no features are available yet.",
+    "panelLink": "Go to your dashboard",
+    "createLink": "Create our invitation"
+  },
+  "auth": {
+    "title": "Go to your dashboard",
+    "intro": "Enter the email you saved your invitation with and we'll send you a sign-in link. No passwords.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "e.g. lucy.tom@email.com",
+    "submit": "Send me the link",
+    "submitting": "Sending…",
+    "checkTitle": "Check your inbox",
+    "checkText": "If that email has a saved invitation, you'll receive a sign-in link. It expires in 15 minutes and works only once.",
+    "checkAgain": "Use another email",
+    "errorTitle": "We couldn't sign you in",
+    "errorText": "The link is invalid, already used, or expired. Please request a new one.",
+    "errorRetry": "Request a new link",
+    "signOut": "Sign out"
+  },
+  "panel": {
+    "title": "Your dashboard",
+    "empty": "You don't have any invitations saved with this email yet.",
+    "listTitle": "Your invitations",
+    "open": "View summary",
+    "back": "Back to dashboard",
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published and live",
+      "EXPIRED": "Expired",
+      "SUSPENDED": "Suspended",
+      "DELETED": "Deleted"
+    },
+    "noDate": "No date yet",
+    "daysLeft": "{days, plural, =0 {It's today!} one {# day to go} other {# days to go}}",
+    "daysPast": "The wedding has taken place",
+    "confirmed": "{count, plural, one {# guest confirmed} other {# guests confirmed}}",
+    "adults": "Adults",
+    "children": "Children",
+    "notAttending": "Not attending",
+    "forbiddenTitle": "No access",
+    "forbiddenText": "This invitation belongs to another account."
+  },
+  "emails": {
+    "magicLink": {
+      "subject": "Your link to sign in to your dashboard",
+      "intro": "Hi! Here is your link to sign in to your invitation dashboard.",
+      "button": "Sign in to your dashboard",
+      "expires": "The link expires in {minutes} minutes and can be used only once.",
+      "ignore": "If you didn't request it, you can ignore this email."
+    },
+    "draftSaved": {
+      "subject": "Confirm your email to save your draft",
+      "intro": "An invitation draft was saved with this email.",
+      "verify": "1) Confirm this email is yours to add the draft to your dashboard:",
+      "verifyExpires": "The confirmation link expires in 24 hours and can be used only once.",
+      "edit": "2) Your private link to keep editing:",
+      "keep": "Don't share these links: anyone who has them can confirm or edit the draft.",
+      "notYou": "If you didn't create this draft, ignore this email: nothing will be added to any dashboard."
+    }
   },
   "errors": {
     "VALIDATION": "Please review the highlighted fields.",
@@ -15,7 +73,9 @@
     "NOT_FOUND": "Not found.",
     "CONFLICT_VERSION": "The invitation was changed somewhere else.",
     "RATE_LIMITED": "Too many attempts. Please try again shortly.",
-    "INTERNAL": "Something went wrong. Please try again."
+    "INTERNAL": "Something went wrong. Please try again.",
+    "DUPLICATE": "This draft was already saved.",
+    "NETWORK": "No connection. Check it and try again."
   },
   "fields": {
     "required": "This field is required.",
@@ -28,6 +88,101 @@
     "time": "Enter a valid time (HH:MM).",
     "https_url": "Enter a link starting with https://.",
     "e164": "Enter the number with country code, e.g. +14155550123.",
-    "max_questions": "Up to 6 questions."
+    "max_questions": "Up to 6 questions.",
+    "timezone": "Choose a valid time zone.",
+    "invalid_style": "Choose a layout and palette from the catalog."
+  },
+  "wizard": {
+    "title": "Create your invitation",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "names": "Names",
+      "date": "Date",
+      "style": "Style",
+      "save": "Save"
+    },
+    "back": "Back",
+    "next": "Continue",
+    "localOnly": "Your progress is saved automatically in this browser.",
+    "names": {
+      "title": "What are your names?",
+      "name1Label": "Name 1",
+      "name2Label": "Name 2",
+      "placeholder1": "e.g. Lucy",
+      "placeholder2": "e.g. Tom"
+    },
+    "date": {
+      "title": "When is the big day?",
+      "label": "Wedding date",
+      "noDate": "We don't have a date yet",
+      "timezoneLabel": "Event time zone",
+      "hint": "You can change it later."
+    },
+    "style": {
+      "title": "How do you imagine your wedding?",
+      "categoryLabel": "Style (optional)",
+      "unknown": "We don't know yet",
+      "compositionsTitle": "Choose a layout and palette",
+      "provisional": "Provisional development catalog: final designs are not approved yet.",
+      "palette": "Palette",
+      "selected": "Selected",
+      "noDateYet": "Date to be confirmed"
+    },
+    "save": {
+      "title": "Shall we save your draft?",
+      "text": "We'll send you a private link to keep editing from any device. You don't pay anything here.",
+      "emailLabel": "Email",
+      "privacy": "I agree to this email being stored to send me the private edit link and give me access to this invitation's dashboard.",
+      "submit": "Save draft",
+      "submitting": "Saving…",
+      "update": "Save changes",
+      "savedTitle": "Draft saved",
+      "savedText": "We sent {email} a link to confirm the email is yours. Until you confirm it, the draft won't appear in any dashboard; you can keep editing it with the private link in the same email.",
+      "updated": "Changes saved.",
+      "emailFailed": "The draft was saved, but we couldn't send the email. Keep this private link:",
+      "goPanel": "Go to dashboard sign-in",
+      "conflict": "The invitation was changed somewhere else. Open the edit link again to see the current version.",
+      "duplicate": "This draft was already saved. Check your inbox for the edit link.",
+      "keyLost": "To save changes to a saved draft, open the private edit link from your email again.",
+      "summary": "Summary",
+      "policyLink": "Privacy policy",
+      "legalPending": "Development environment: the privacy policy is not published yet (F-165). Do not enter real personal data."
+    },
+    "resume": {
+      "title": "We found the invitation for {names} you were working on",
+      "continue": "Continue where we left off",
+      "restart": "Start over"
+    },
+    "edit": {
+      "loading": "Loading your draft…",
+      "notFound": "We couldn't find that draft or the link is invalid."
+    },
+    "hint": {
+      "names": "Enter both names to continue.",
+      "date": "Choose a valid date or tick “We don’t have a date yet”.",
+      "style": "Choose a layout and palette."
+    }
+  },
+  "styles": {
+    "romanticas": "Romantic",
+    "elegantes": "Elegant",
+    "playa": "Beach",
+    "boho-campo": "Boho & country",
+    "clasicas-florales": "Classic & floral",
+    "de-noche": "Evening",
+    "divertidas": "Fun",
+    "originales": "Original"
+  },
+  "verify": {
+    "title": "Confirm your email",
+    "text": "Once confirmed, the draft will be added to this email's dashboard.",
+    "submit": "Confirm my email",
+    "submitting": "Confirming…",
+    "successTitle": "Email confirmed",
+    "successText": "The draft is now in your dashboard. You can sign in with this email from the sign-in page.",
+    "goPanel": "Go to dashboard sign-in",
+    "invalidTitle": "Invalid link",
+    "invalidText": "The confirmation link is invalid, already used, or expired.",
+    "missing": "Open the full link you received by email."
   }
 }

@@ -108,6 +108,32 @@ export function zonedToUtc(date: string, time: string, timeZone: string): Date {
   return new Date(utc);
 }
 
+/** Fecha civil "YYYY-MM-DD" de un instante en una zona IANA. */
+export function civilDateInTimeZone(instant: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(instant);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+/** Días civiles entre dos fechas "YYYY-MM-DD" (b − a); negativo si b es anterior. */
+export function daysBetweenCivil(a: string, b: string): number {
+  const pa = parseCivilDate(a);
+  const pb = parseCivilDate(b);
+  if (!pa || !pb) throw new RangeError(`Fecha inválida: ${a} / ${b}`);
+  const ms = Date.UTC(pb.year, pb.month - 1, pb.day) - Date.UTC(pa.year, pa.month - 1, pa.day);
+  return Math.round(ms / 86_400_000);
+}
+
+/** Días que faltan para el evento según el calendario de su propia zona horaria (F-141). */
+export function daysUntilEvent(eventDate: string, timeZone: string, now: Date = new Date()): number {
+  return daysBetweenCivil(civilDateInTimeZone(now, timeZone), eventDate);
+}
+
 function tzOffsetMs(utcMs: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,

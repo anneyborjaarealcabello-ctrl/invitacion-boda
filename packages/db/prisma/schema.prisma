@@ -173,6 +173,8 @@ model Invitation {
   editKeyHash        String // SHA-256 hex; la clave en claro nunca se guarda
   coupleId           String?
   templateId         String
+  paletteId          String // paleta de la composición (presentación; fuera del doc, RF-03)
+  clientRef          String?          @unique // id no secreto del borrador local: evita duplicados por reenvío
   lang               Lang             @default(es)
   market             Market
   status             InvitationStatus @default(DRAFT)
@@ -192,13 +194,14 @@ model Invitation {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
-  couple      Couple?             @relation(fields: [coupleId], references: [id])
-  template    Template            @relation(fields: [templateId], references: [id])
-  versions    InvitationVersion[]
-  rsvps       Rsvp[]
-  giftNotices GiftNotice[]
-  assets      Asset[]
-  orders      Order[]
+  couple             Couple?             @relation(fields: [coupleId], references: [id])
+  template           Template            @relation(fields: [templateId], references: [id])
+  versions           InvitationVersion[]
+  emailVerifications EmailVerification[]
+  rsvps              Rsvp[]
+  giftNotices        GiftNotice[]
+  assets             Asset[]
+  orders             Order[]
 
   @@index([status, eventDate])
   @@index([status, lastActivityAt])
@@ -217,6 +220,27 @@ model InvitationVersion {
   invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
 
   @@unique([invitationId, version])
+}
+
+/// Verificación de titularidad del email antes de vincular un borrador a una pareja (INC-9).
+/// El token en claro solo viaja en el correo; aquí se guarda su SHA-256. Un solo uso, caduca.
+/// El consentimiento dado al guardar se conserva aquí y se registra en ConsentRecord al verificar.
+model EmailVerification {
+  id                 String    @id @default(cuid())
+  tokenHash          String    @unique
+  invitationId       String
+  email              String // normalizado
+  expiresAt          DateTime
+  usedAt             DateTime?
+  consentTextVersion String
+  consentAt          DateTime
+  ipHash             String?
+  createdAt          DateTime  @default(now())
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@index([invitationId])
+  @@index([email, createdAt])
 }
 
 model Rsvp {

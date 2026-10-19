@@ -32,7 +32,7 @@ describe("base de datos (integración)", () => {
       data: {
         slug: SLUG,
         editKeyHash: "a".repeat(64),
-        templateId: TPL,
+        templateId: TPL, paletteId: "p",
         market: "EUROPE",
         doc: { couple: { names: ["Lucía", "Tomás"] } },
         eventDate: new Date("2027-09-18"),
@@ -48,7 +48,7 @@ describe("base de datos (integración)", () => {
   it("el slug es único", async () => {
     await expect(
       prisma.invitation.create({
-        data: { slug: SLUG, editKeyHash: "b".repeat(64), templateId: TPL, market: "EUROPE", doc: {} },
+        data: { slug: SLUG, editKeyHash: "b".repeat(64), templateId: TPL, paletteId: "p", market: "EUROPE", doc: {} },
       }),
     ).rejects.toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
   });

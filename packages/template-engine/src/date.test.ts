@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  civilDateInTimeZone,
+  daysBetweenCivil,
+  daysUntilEvent,
   eventDateBounds,
   isValidTime,
   isValidTimeZone,
@@ -66,6 +69,26 @@ describe("parseCivilDate / isValidTime / isValidTimeZone", () => {
     expect(isValidTimeZone("Europe/Madrid")).toBe(true);
     expect(isValidTimeZone("America/Argentina/Buenos_Aires")).toBe(true);
     expect(isValidTimeZone("Marte/Olympus")).toBe(false);
+  });
+});
+
+describe("días hasta el evento", () => {
+  it("fecha civil en la zona del evento", () => {
+    // 23:30Z del 18-sep = 01:30 del 19-sep en Madrid y 20:30 del 18-sep en Buenos Aires
+    const t = new Date("2027-09-18T23:30:00Z");
+    expect(civilDateInTimeZone(t, "Europe/Madrid")).toBe("2027-09-19");
+    expect(civilDateInTimeZone(t, "America/Argentina/Buenos_Aires")).toBe("2027-09-18");
+  });
+  it("diferencia en días civiles (incluye cambio de hora y bisiestos)", () => {
+    expect(daysBetweenCivil("2027-03-27", "2027-03-29")).toBe(2);
+    expect(daysBetweenCivil("2028-02-28", "2028-03-01")).toBe(2);
+    expect(daysBetweenCivil("2027-09-18", "2027-09-10")).toBe(-8);
+    expect(() => daysBetweenCivil("x", "2027-01-01")).toThrow(RangeError);
+  });
+  it("cuenta según el día local del evento", () => {
+    expect(daysUntilEvent("2027-09-18", "Europe/Madrid", NOW)).toBe(334);
+    expect(daysUntilEvent("2026-10-19", "Europe/Madrid", NOW)).toBe(0);
+    expect(daysUntilEvent("2026-10-18", "Europe/Madrid", NOW)).toBe(-1);
   });
 });
 

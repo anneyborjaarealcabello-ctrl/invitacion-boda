@@ -6,7 +6,65 @@
   "home": {
     "title": "Invitaciones de boda digitales",
     "subtitle": "Estamos construyendo la plataforma. Muy pronto podrán crear aquí su invitación.",
-    "devNotice": "Entorno de desarrollo — todavía no hay funcionalidades disponibles."
+    "devNotice": "Entorno de desarrollo — todavía no hay funcionalidades disponibles.",
+    "panelLink": "Acceder a su panel",
+    "createLink": "Crear nuestra invitación"
+  },
+  "auth": {
+    "title": "Acceder a su panel",
+    "intro": "Escriban el email con el que guardaron su invitación y les enviaremos un enlace para entrar. Sin contraseñas.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "ej: lucia.tomas@email.com",
+    "submit": "Enviarme el enlace",
+    "submitting": "Enviando…",
+    "checkTitle": "Revisen su correo",
+    "checkText": "Si ese email tiene una invitación guardada, recibirán un enlace para entrar. Caduca en 15 minutos y solo funciona una vez.",
+    "checkAgain": "Usar otro email",
+    "errorTitle": "No pudimos iniciar la sesión",
+    "errorText": "El enlace no es válido, ya se usó o caducó. Pidan uno nuevo.",
+    "errorRetry": "Pedir un enlace nuevo",
+    "signOut": "Cerrar sesión"
+  },
+  "panel": {
+    "title": "Su panel",
+    "empty": "Todavía no tienen invitaciones guardadas con este email.",
+    "listTitle": "Sus invitaciones",
+    "open": "Ver resumen",
+    "back": "Volver al panel",
+    "status": {
+      "DRAFT": "Borrador",
+      "PUBLISHED": "Publicada y activa",
+      "EXPIRED": "Caducada",
+      "SUSPENDED": "Suspendida",
+      "DELETED": "Eliminada"
+    },
+    "noDate": "Sin fecha todavía",
+    "daysLeft": "{days, plural, =0 {¡Es hoy!} one {Falta # día} other {Faltan # días}}",
+    "daysPast": "La boda ya fue",
+    "confirmed": "{count, plural, one {# persona confirmada} other {# personas confirmadas}}",
+    "adults": "Adultos",
+    "children": "Niños",
+    "notAttending": "No asisten",
+    "forbiddenTitle": "Sin acceso",
+    "forbiddenText": "Esta invitación pertenece a otra cuenta."
+  },
+  "emails": {
+    "magicLink": {
+      "subject": "Su enlace para entrar al panel",
+      "intro": "Hola: aquí tienen su enlace para entrar al panel de su invitación.",
+      "button": "Entrar al panel",
+      "expires": "El enlace caduca en {minutes} minutos y solo se puede usar una vez.",
+      "ignore": "Si no lo pidieron, pueden ignorar este correo."
+    },
+    "draftSaved": {
+      "subject": "Confirmen su email para guardar su borrador",
+      "intro": "Se ha guardado un borrador de invitación con este email.",
+      "verify": "1) Confirmen que este email es suyo para añadir el borrador a su panel:",
+      "verifyExpires": "El enlace de confirmación caduca en 24 horas y solo se puede usar una vez.",
+      "edit": "2) Su enlace privado para seguir editando:",
+      "keep": "No compartan estos enlaces: quien los tenga puede confirmar o editar el borrador.",
+      "notYou": "Si no han creado este borrador, ignoren este correo: no se añadirá nada a ningún panel."
+    }
   },
   "errors": {
     "VALIDATION": "Hay datos que revisar.",
@@ -15,7 +73,9 @@
     "NOT_FOUND": "No encontrado.",
     "CONFLICT_VERSION": "La invitación se modificó en otro lugar.",
     "RATE_LIMITED": "Demasiados intentos. Prueba en un momento.",
-    "INTERNAL": "Algo salió mal. Prueba de nuevo."
+    "INTERNAL": "Algo salió mal. Prueba de nuevo.",
+    "DUPLICATE": "Este borrador ya estaba guardado.",
+    "NETWORK": "No hay conexión. Compruébenla e inténtenlo de nuevo."
   },
   "fields": {
     "required": "Este campo es obligatorio.",
@@ -28,6 +88,101 @@
     "time": "Introduce una hora válida (HH:MM).",
     "https_url": "Introduce un enlace que empiece por https://.",
     "e164": "Introduce el número con prefijo de país, p. ej. +34600000000.",
-    "max_questions": "Máximo 6 preguntas."
+    "max_questions": "Máximo 6 preguntas.",
+    "timezone": "Elijan una zona horaria válida.",
+    "invalid_style": "Elijan una composición y paleta del catálogo."
+  },
+  "wizard": {
+    "title": "Creen su invitación",
+    "stepOf": "Paso {current} de {total}",
+    "steps": {
+      "names": "Nombres",
+      "date": "Fecha",
+      "style": "Estilo",
+      "save": "Guardar"
+    },
+    "back": "Atrás",
+    "next": "Continuar",
+    "localOnly": "Su progreso se guarda automáticamente en este navegador.",
+    "names": {
+      "title": "¿Cómo se llaman?",
+      "name1Label": "Nombre 1",
+      "name2Label": "Nombre 2",
+      "placeholder1": "ej: Lucía",
+      "placeholder2": "ej: Tomás"
+    },
+    "date": {
+      "title": "¿Cuándo es el gran día?",
+      "label": "Fecha de la boda",
+      "noDate": "Todavía no tenemos fecha",
+      "timezoneLabel": "Zona horaria del evento",
+      "hint": "Podrán cambiarla más adelante."
+    },
+    "style": {
+      "title": "¿Cómo imaginan su boda?",
+      "categoryLabel": "Estilo (opcional)",
+      "unknown": "Todavía no lo sabemos",
+      "compositionsTitle": "Elijan composición y paleta",
+      "provisional": "Catálogo provisional de desarrollo: los diseños definitivos todavía no están aprobados.",
+      "palette": "Paleta",
+      "selected": "Seleccionado",
+      "noDateYet": "Fecha por confirmar"
+    },
+    "save": {
+      "title": "¿Les guardamos el borrador?",
+      "text": "Les enviaremos un enlace privado para seguir editando desde cualquier dispositivo. Aquí todavía no pagan nada.",
+      "emailLabel": "Email",
+      "privacy": "Acepto que guarden este email para enviarme el enlace privado de edición y darme acceso al panel de esta invitación.",
+      "submit": "Guardar borrador",
+      "submitting": "Guardando…",
+      "update": "Guardar cambios",
+      "savedTitle": "Borrador guardado",
+      "savedText": "Les enviamos a {email} un enlace para confirmar que el email es suyo. Hasta que lo confirmen, el borrador no aparecerá en ningún panel; pueden seguir editándolo con el enlace privado del mismo correo.",
+      "updated": "Cambios guardados.",
+      "emailFailed": "El borrador se guardó, pero no pudimos enviar el correo. Guarden este enlace privado:",
+      "goPanel": "Ir al acceso del panel",
+      "conflict": "La invitación se modificó en otro lugar. Abran de nuevo el enlace de edición para ver la versión actual.",
+      "duplicate": "Este borrador ya estaba guardado. Revisen su correo para encontrar el enlace de edición.",
+      "keyLost": "Para guardar cambios de un borrador guardado, abran de nuevo el enlace privado de edición de su correo.",
+      "summary": "Resumen",
+      "policyLink": "Política de privacidad",
+      "legalPending": "Entorno de desarrollo: la política de privacidad todavía no está publicada (F-165). No introduzcan datos personales reales."
+    },
+    "resume": {
+      "title": "Encontramos la invitación de {names} que estaban armando",
+      "continue": "Seguir donde la dejamos",
+      "restart": "Empezar de nuevo"
+    },
+    "edit": {
+      "loading": "Cargando su borrador…",
+      "notFound": "No encontramos ese borrador o el enlace no es válido."
+    },
+    "hint": {
+      "names": "Escriban los dos nombres para continuar.",
+      "date": "Elijan una fecha válida o marquen «Todavía no tenemos fecha».",
+      "style": "Elijan una composición y paleta."
+    }
+  },
+  "styles": {
+    "romanticas": "Románticas",
+    "elegantes": "Elegantes",
+    "playa": "Playa",
+    "boho-campo": "Boho & campo",
+    "clasicas-florales": "Clásicas & florales",
+    "de-noche": "De noche",
+    "divertidas": "Divertidas",
+    "originales": "Originales"
+  },
+  "verify": {
+    "title": "Confirmar su email",
+    "text": "Al confirmar, el borrador se añadirá al panel de este email.",
+    "submit": "Confirmar mi email",
+    "submitting": "Confirmando…",
+    "successTitle": "Email confirmado",
+    "successText": "El borrador ya está en su panel. Pueden entrar con este email desde la página de acceso.",
+    "goPanel": "Ir al acceso del panel",
+    "invalidTitle": "Enlace no válido",
+    "invalidText": "El enlace de confirmación no es válido, ya se usó o caducó.",
+    "missing": "Abran el enlace completo que recibieron por correo."
   }
 }

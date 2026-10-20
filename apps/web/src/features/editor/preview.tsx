@@ -22,7 +22,7 @@ ${EDITABLE_SELECTOR}{cursor:pointer;border-radius:4px;transition:outline-color .
 @media (hover:hover){${FIELDS.filter((f) => f.rendered)
   .map((f) => `[data-editor-preview] [data-field="${f.path}"]:hover`)
   .join(",")}{outline:2px dashed var(--color-primary-muted);outline-offset:3px}}
-[data-editor-preview] header[data-section],[data-editor-preview] section[data-section="greeting"],[data-editor-preview] section[data-section="ceremony"],[data-editor-preview] section[data-section="party"],[data-editor-preview] section[data-section="schedule"]{cursor:pointer}
+[data-editor-preview] [data-section]{cursor:pointer}
 `;
 
 export function LivePreview(props: {
@@ -31,6 +31,8 @@ export function LivePreview(props: {
   activeField: string | null;
   /** Sección a la que llevar la vista al abrir una hoja */
   activeSection: ContentSheetId | null;
+  /** Sección resaltada desde el panel de secciones (al pasar o enfocar una fila) */
+  highlightSection?: string | null;
   onPick: (sheet: ContentSheetId, field: string | null) => void;
   /** En escritorio la vista va en un marco con su propio desplazamiento */
   framed: boolean;
@@ -41,8 +43,7 @@ export function LivePreview(props: {
 
   useEffect(() => {
     if (!props.activeSection) return;
-    const tag = props.activeSection === "hero" ? "header" : "section";
-    const el = rootRef.current?.querySelector(`${tag}[data-section="${props.activeSection}"]`);
+    const el = rootRef.current?.querySelector(`[data-section="${props.activeSection}"]`);
     el?.scrollIntoView({ block: props.framed ? "start" : "nearest", behavior: "smooth" });
   }, [props.activeSection, props.framed]);
 
@@ -61,9 +62,14 @@ export function LivePreview(props: {
     if (sheet) props.onPick(sheet, null);
   }
 
-  const highlight = props.activeField
-    ? `[data-editor-preview] [data-field="${props.activeField}"]{outline:2px solid var(--color-primary);outline-offset:3px}`
-    : "";
+  const highlight =
+    (props.activeField ? `[data-editor-preview] [data-field="${props.activeField}"]{outline:2px solid var(--color-primary);outline-offset:3px}` : "") +
+    (props.highlightSection ? `[data-editor-preview] [data-section="${props.highlightSection}"]{outline:3px solid var(--color-primary);outline-offset:-3px}` : "");
+
+  useEffect(() => {
+    if (!props.highlightSection) return;
+    rootRef.current?.querySelector(`[data-section="${props.highlightSection}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [props.highlightSection]);
 
   return (
     // Sin teclado a propósito: la alternativa accesible es la lista de secciones

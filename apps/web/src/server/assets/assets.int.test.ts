@@ -5,7 +5,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prisma } from "@inv/db";
-import { createInvitationDoc } from "@inv/template-engine";
+import { createInvitationDoc, entitlementsFor } from "@inv/template-engine";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateEditKey, hashEditKey } from "../auth/edit-key";
@@ -79,7 +79,7 @@ describe("propiedad de las fotos al guardar (§10.2)", () => {
   it("solo se aceptan fotos de esta invitación con su url exacta", async () => {
     const mine = await uploadImage(prisma, { id: invId, status: "DRAFT" }, await jpeg(), storage);
     const theirs = await uploadImage(prisma, { id: otherId, status: "DRAFT" }, await jpeg(), storage);
-    const doc = (photo: { id: string; url: string }) => ({ ...createInvitationDoc({ names: ["A", "B"] }), hero: { tagline: "", dateText: "", place: "", photo: { ...photo, focusX: 50, focusY: 50 } } });
+    const doc = (photo: { id: string; url: string }) => ({ ...createInvitationDoc({ names: ["A", "B"] }), hero: { tagline: "", dateText: "", place: "", photo: { ...photo, focusX: 50, focusY: 50, alt: "" } } });
     await expect(assertPhotosOwned(prisma, invId, doc(mine))).resolves.toBeUndefined();
     for (const bad of [theirs, { id: mine.id, url: "https://tracker.example/pixel.gif" }, { id: "inventado", url: mine.url }]) {
       await expect(assertPhotosOwned(prisma, invId, doc(bad))).rejects.toMatchObject({ code: "VALIDATION", fields: { "doc.hero.photo": "photo_not_owned" } });
@@ -92,6 +92,37 @@ describe("propiedad de las fotos al guardar (§10.2)", () => {
   });
 });
 
+describe("galería y límite de fotos del plan (F5-1)", () => {
+  it("guarda una galería propia con texto alternativo; por encima del límite beta ⇒ photo_limit", async () => {
+    await prisma.asset.deleteMany({ where: { invitationId: invId } });
+    const { maxPhotos } = entitlementsFor();
+    const uploaded: Awaited<ReturnType<typeof uploadImage>>[] = [];
+    for (let i = 0; i < maxPhotos + 1; i++) uploaded.push(await uploadImage(prisma, { id: invId, status: "DRAFT" }, await jpeg(), storage));
+    const docWith = (n: number) => ({
+      ...createInvitationDoc({ names: ["A", "B"] }),
+      gallery: { title: "", photos: uploaded.slice(0, n).map((u, i) => ({ id: u.id, url: u.url, focusX: 50, focusY: 50, alt: `Foto ${i + 1}` })) },
+    });
+    const save = async (n: number) => {
+      const inv = await prisma.invitation.findUniqueOrThrow({ where: { id: invId } });
+      return saveDraft(prisma, inv, updateInvitationSchema.parse({ templateId: "dev-aurora", paletteId: "rosa", doc: docWith(n), version: inv.docVersion }), NOW);
+    };
+    await expect(save(maxPhotos)).resolves.toBeDefined();
+    const saved = await prisma.invitation.findUniqueOrThrow({ where: { id: invId } });
+    expect((saved.doc as { gallery: { photos: { alt: string }[] } }).gallery.photos[0]?.alt).toBe("Foto 1");
+    await expect(save(maxPhotos + 1)).rejects.toMatchObject({ code: "VALIDATION", fields: { "doc.gallery.photos": "photo_limit" } });
+  });
+
+  it("una foto de la galería en uso no se borra en la limpieza", async () => {
+    const inv = await prisma.invitation.findUniqueOrThrow({ where: { id: invId } });
+    const inUse = (inv.doc as { gallery: { photos: { id: string }[] } }).gallery.photos.map((p) => p.id);
+    await prisma.asset.updateMany({ where: { invitationId: invId }, data: { createdAt: new Date(NOW.getTime() - ORPHAN_GRACE_MS - 1000) } });
+    await collectOrphanAssets(prisma, invId, inv.doc as Parameters<typeof collectOrphanAssets>[2], storage, NOW);
+    const left = (await prisma.asset.findMany({ where: { invitationId: invId }, select: { id: true } })).map((a) => a.id);
+    for (const id of inUse) expect(left).toContain(id);
+    expect(left).toHaveLength(inUse.length); // la que sobraba (no usada) sí se limpia
+  });
+});
+
 describe("limpieza de huérfanas", () => {
   it("borra solo las no referenciadas y con más de 24 h", async () => {
     await prisma.asset.deleteMany({ where: { invitationId: invId } });
@@ -100,7 +131,7 @@ describe("limpieza de huérfanas", () => {
     const recent = await uploadImage(prisma, { id: invId, status: "DRAFT" }, await jpeg(), storage);
     const past = new Date(NOW.getTime() - ORPHAN_GRACE_MS - 1000);
     await prisma.asset.updateMany({ where: { id: { in: [used.id, old.id] } }, data: { createdAt: past } });
-    const doc = { ...createInvitationDoc({ names: ["A", "B"] }), hero: { tagline: "", dateText: "", place: "", photo: { id: used.id, url: used.url, focusX: 50, focusY: 50 } } };
+    const doc = { ...createInvitationDoc({ names: ["A", "B"] }), hero: { tagline: "", dateText: "", place: "", photo: { id: used.id, url: used.url, focusX: 50, focusY: 50, alt: "" } } };
     const removed = await collectOrphanAssets(prisma, invId, doc, storage, NOW);
     expect(removed).toBe(1);
     const left = (await prisma.asset.findMany({ where: { invitationId: invId }, select: { id: true } })).map((a) => a.id).sort();

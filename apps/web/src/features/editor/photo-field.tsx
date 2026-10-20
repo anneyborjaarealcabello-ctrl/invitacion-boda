@@ -41,7 +41,7 @@ export function PhotoField(props: { slug: string; photo: Photo | null; onChange:
         code === "UPLOAD_TYPE" ? t("errors.type") : code === "UPLOAD_TOO_LARGE" ? t("errors.size") : field === "quota" ? t("errors.quota") : field === "dimensions" ? t("errors.dimensions") : code === "NETWORK" ? t("errors.network") : t("errors.generic"),
       );
     }
-    props.onChange({ id: r.data.id, url: r.data.url, focusX: 50, focusY: 50 });
+    props.onChange({ id: r.data.id, url: r.data.url, focusX: 50, focusY: 50, alt: "" });
   }
 
   function setFocus(x: number, y: number) {

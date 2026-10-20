@@ -9,6 +9,8 @@
  */
 import { z } from "zod";
 import { DATE_RE, TIME_RE, isValidTimeZone, validateEventDate } from "./date";
+import { MUSIC_SOURCES, musicRef, upgradeMusic } from "./music";
+import { PHOTO_CAPACITY } from "./entitlements";
 import { SECTION_IDS } from "./sections";
 
 export const LANGS = ["es", "en"] as const;
@@ -50,6 +52,8 @@ const photoSchema = z.object({
   url: z.string().max(500),
   focusX: z.number().min(0).max(100).default(50),
   focusY: z.number().min(0).max(100).default(50),
+  /** Texto alternativo (accesibilidad); vacío = decorativa */
+  alt: text(140),
 });
 
 const venueSchema = z.object({
@@ -69,6 +73,88 @@ const textStyleSchema = z.object({
   scale: z.number().int().min(50).max(200).optional(), // %
   align: z.enum(["left", "center", "right"]).optional(),
 });
+
+// ── Preguntas del RSVP (U-7) ────────────────────────────────────────────────
+
+export const QUESTION_TYPES = ["text", "choice", "yesno"] as const;
+export const OPTION_AUDIENCES = ["all", "adult", "child"] as const;
+export const QUESTION_PRESETS = ["menu", "transport", "stay"] as const;
+export const MIN_CHOICE_OPTIONS = 2;
+export const MAX_CHOICE_OPTIONS = 8;
+
+const questionOptionSchema = z.object({
+  id,
+  label: z.string().trim().min(1, "required").max(80, "too_long"),
+  /** Para quién se muestra la opción cuando la pregunta es por persona (opciones infantiles) */
+  audience: z.enum(OPTION_AUDIENCES).default("all"),
+});
+
+/**
+ * Pregunta personalizada o aviso. Los campos nuevos tienen valor por defecto: las preguntas
+ * guardadas antes (solo `kind` y `label`) se leen como texto libre opcional.
+ * Los ids de pregunta y de opción son estables: los totales y el export (9b/10a) se calculan
+ * por id, no por texto.
+ */
+const questionSchema = z.object({
+  id,
+  kind: z.enum(["question", "notice"]),
+  label: z.string().min(1).max(200),
+  type: z.enum(QUESTION_TYPES).default("text"),
+  required: z.boolean().default(false),
+  /** Cada asistente (titular, acompañantes y niños) responde por separado */
+  perPerson: z.boolean().default(false),
+  options: z.array(questionOptionSchema).max(MAX_CHOICE_OPTIONS).default([]),
+  preset: z.enum(QUESTION_PRESETS).nullable().default(null),
+});
+
+export type RsvpQuestion = z.infer<typeof questionSchema>;
+
+/** Reglas de coherencia de las preguntas (U-7); rutas relativas al bloque `rsvp`. */
+export function questionIssues(
+  questions: readonly RsvpQuestion[],
+  childrenEnabled: boolean,
+): { path: (string | number)[]; message: string }[] {
+  const issues: { path: (string | number)[]; message: string }[] = [];
+  const ids = new Set<string>();
+  questions.forEach((q, i) => {
+    if (ids.has(q.id)) issues.push({ path: ["questions", i, "id"], message: "duplicate" });
+    ids.add(q.id);
+    if (q.kind !== "question") return;
+    if (q.type !== "choice") {
+      if (q.options.length > 0) issues.push({ path: ["questions", i, "options"], message: "options_not_allowed" });
+      return;
+    }
+    if (q.options.length < MIN_CHOICE_OPTIONS) issues.push({ path: ["questions", i, "options"], message: "min_options" });
+    const optionIds = new Set<string>();
+    for (const o of q.options) {
+      if (optionIds.has(o.id)) issues.push({ path: ["questions", i, "options"], message: "duplicate" });
+      optionIds.add(o.id);
+    }
+    // Con opciones por grupo, cada grupo que responde debe tener al menos una opción
+    if (q.perPerson && q.options.some((o) => o.audience !== "all")) {
+      const forAdults = q.options.filter((o) => o.audience !== "child").length;
+      const forChildren = q.options.filter((o) => o.audience !== "adult").length;
+      if (forAdults === 0) issues.push({ path: ["questions", i, "options"], message: "no_adult_options" });
+      if (childrenEnabled && forChildren === 0) issues.push({ path: ["questions", i, "options"], message: "no_child_options" });
+    }
+  });
+  return issues;
+}
+
+/** Opciones que verá una persona según su grupo (adulto/niño). Las infantiles, solo si se piden niños. */
+export function optionsFor(q: RsvpQuestion, person: "adult" | "child", childrenEnabled: boolean) {
+  return q.options.filter((o) => {
+    if (o.audience === "all") return true;
+    if (o.audience === "child") return person === "child" && childrenEnabled;
+    return person === "adult";
+  });
+}
+
+/** Etiquetas que delatan una pregunta sobre salud: deben ir al campo protegido de alergias (U-7). */
+const HEALTH_WORDS = /alerg|intoleran|cel[ií]ac|gluten|lactosa|al[eé]rg|allerg|intoleran|coeliac|celiac|dietary/i;
+export function looksLikeHealthQuestion(label: string): boolean {
+  return HEALTH_WORDS.test(label);
+}
 
 export const eventSchema = z
   .object({
@@ -105,12 +191,23 @@ export const invitationDocSchema = z.object({
     })
     .default({}),
 
+  // Proveedores extensibles (music.ts, F5-2). Lee también la forma anterior (youtubeUrl/autoplay).
   music: z
-    .object({
-      source: z.enum(["none", "youtube"]).default("none"),
-      youtubeUrl: httpsUrl,
-      autoplay: z.boolean().default(false), // aun así, solo suena tras un gesto del invitado
-    })
+    .preprocess(
+      upgradeMusic,
+      z
+        .object({
+          source: z.enum(MUSIC_SOURCES).default("none"),
+          url: z.string().max(500).default(""),
+          // "Intentar reproducir al abrir": solo tras el gesto del invitado y si el navegador lo permite
+          playOnOpen: z.boolean().default(false),
+        })
+        .superRefine((m, ctx) => {
+          if (m.source !== "none" && musicRef(m.source, m.url) === null) {
+            ctx.addIssue({ code: "custom", path: ["url"], message: "music_url" });
+          }
+        }),
+    )
     .default({}),
 
   /** Formato por nodo editable in-place, clave = ruta del campo (p. ej. "greeting.text"). */
@@ -147,7 +244,7 @@ export const invitationDocSchema = z.object({
     .default({}),
 
   gallery: z
-    .object({ title: text(80), photos: z.array(photoSchema).max(30).default([]) })
+    .object({ title: text(80), photos: z.array(photoSchema).max(PHOTO_CAPACITY).default([]) })
     .default({}),
 
   dresscode: z
@@ -216,7 +313,7 @@ export const invitationDocSchema = z.object({
         })
         .default({}),
       questions: z
-        .array(z.object({ id, kind: z.enum(["question", "notice"]), label: z.string().min(1).max(200) }))
+        .array(questionSchema)
         .max(20)
         .refine(
           (qs) => qs.filter((q) => q.kind === "question").length <= MAX_CUSTOM_QUESTIONS,
@@ -224,6 +321,7 @@ export const invitationDocSchema = z.object({
         )
         .default([]),
     })
+    .superRefine((r, ctx) => questionIssues(r.questions, r.fields.children).forEach((i) => ctx.addIssue({ code: "custom", ...i })))
     .default({}),
 
   footer: z.object({ text: text(200) }).default({}),
@@ -252,4 +350,19 @@ export function validateDocForSave(input: unknown, now: Date = new Date()) {
     }
   }
   return parsed;
+}
+
+/**
+ * Documento guardado → forma actual, para leerlo en el editor (compatibilidad, DISENO_TECNICO_FASE5
+ * §3.5). Completa los campos nuevos con sus valores por defecto y convierte las formas anteriores
+ * (p. ej. la música `youtubeUrl`/`autoplay`). No aplica reglas que dependan de "hoy" (rango de
+ * fecha): un borrador antiguo siempre se puede abrir. Si el documento no encaja en el esquema, se
+ * devuelve tal cual, solo con la música convertida, para no perder nada de lo guardado.
+ */
+export function upgradeStoredDoc(raw: unknown): InvitationDoc {
+  const parsed = invitationDocSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  if (!raw || typeof raw !== "object") return raw as InvitationDoc;
+  const r = raw as Record<string, unknown>;
+  return { ...r, music: upgradeMusic(r.music ?? {}) } as InvitationDoc;
 }

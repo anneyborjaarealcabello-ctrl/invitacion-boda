@@ -5,10 +5,12 @@
  * Los campos salen del registro (`fields.ts`); la validación es la del esquema compartido con el
  * servidor (`validateDocForSave`), así nada que el servidor rechace puede aplicarse aquí.
  */
-import { validateDocForSave, type FormattableField, type InvitationDoc } from "@inv/template-engine";
+import { musicRef, validateDocForSave, type FormattableField, type InvitationDoc } from "@inv/template-engine";
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 import { fieldForServerError, fieldsOf, getAt, type ContentSheetId, type FieldDef } from "./fields";
+import { fieldInput } from "./list-editor";
+import { AccountsList, ColorsList, EventDateField, RegistryList, ScheduleList, TimezoneSelect } from "./special-inputs";
 
 type TextStyle = InvitationDoc["textStyles"][string];
 type SetField = (path: string, value: unknown) => void;
@@ -25,14 +27,28 @@ export function sheetErrors(doc: InvitationDoc, sheet: ContentSheetId): Record<s
   return out;
 }
 
-const FIELD_CODES = new Set(["required", "too_long", "time", "https_url", "date_format"]);
+const FIELD_CODES = new Set([
+  "required",
+  "too_long",
+  "time",
+  "https_url",
+  "date_format",
+  "date_nonexistent",
+  "date_too_early",
+  "date_too_late",
+  "email",
+  "e164",
+  "timezone",
+  "music_url",
+  "photo_limit",
+]);
 
 function useFieldError() {
   const tf = useTranslations("fields");
   return (code: string | undefined) => (code ? (FIELD_CODES.has(code) ? tf(code) : tf("invalid")) : undefined);
 }
 
-const input = "min-h-11 w-full rounded-field border border-line bg-surface px-3 text-base aria-[invalid]:border-danger";
+const input = fieldInput;
 
 function Field(props: { def: FieldDef; label: string; error?: string; hint?: ReactNode; children: (id: string, describedBy: string | undefined) => ReactNode }) {
   const id = useId();
@@ -112,74 +128,12 @@ export function FormatBar(props: { field: FormattableField; label: string; style
   );
 }
 
-// ── programa (lista) ───────────────────────────────────────────────────────
-
-type ScheduleItem = InvitationDoc["schedule"]["items"][number];
-const SCHEDULE_MAX = 20;
-
-function newItemId(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-function ScheduleEditor(props: { items: ScheduleItem[]; onChange: (items: ScheduleItem[]) => void; error?: string }) {
-  const t = useTranslations("editor.schedule");
-  const update = (i: number, patch: Partial<ScheduleItem>) => props.onChange(props.items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
-  const move = (i: number, d: -1 | 1) => {
-    const next = [...props.items];
-    const [it] = next.splice(i, 1);
-    if (it) next.splice(i + d, 0, it);
-    props.onChange(next);
-  };
-  return (
-    <fieldset className="flex flex-col gap-3" data-field-input="schedule.items">
-      <legend className="mb-1 text-sm font-semibold">{t("legend")}</legend>
-      {props.items.length === 0 && <p className="text-sm text-ink-muted">{t("empty")}</p>}
-      <ol className="flex flex-col gap-3">
-        {props.items.map((it, i) => (
-          <li key={it.id} className="flex flex-col gap-2 rounded-field border border-line bg-surface p-3">
-            <div className="flex gap-2">
-              <label className="flex w-28 flex-col gap-1 text-xs font-semibold">
-                {t("time")}
-                <input type="time" value={it.time} onChange={(e) => update(i, { time: e.target.value })} className={input} />
-              </label>
-              <label className="flex flex-1 flex-col gap-1 text-xs font-semibold">
-                {t("label")}
-                <input value={it.label} maxLength={120} onChange={(e) => update(i, { label: e.target.value })} className={input} />
-              </label>
-            </div>
-            <div className="flex flex-wrap gap-2 text-sm">
-              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("up", { n: i + 1 })} className="min-h-11 min-w-11 rounded-field border border-line disabled:opacity-40">
-                ↑
-              </button>
-              <button type="button" disabled={i === props.items.length - 1} onClick={() => move(i, 1)} aria-label={t("down", { n: i + 1 })} className="min-h-11 min-w-11 rounded-field border border-line disabled:opacity-40">
-                ↓
-              </button>
-              <button type="button" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))} className="min-h-11 rounded-field border border-line px-3 text-danger">
-                {t("remove", { n: i + 1 })}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <button
-        type="button"
-        disabled={props.items.length >= SCHEDULE_MAX}
-        onClick={() => props.onChange([...props.items, { id: newItemId(), time: "", label: "" }])}
-        className="min-h-11 self-start rounded-full border border-primary px-4 font-semibold text-primary disabled:opacity-40"
-      >
-        {t("add")}
-      </button>
-      {props.items.length >= SCHEDULE_MAX && <p className="text-xs text-ink-muted">{t("max", { max: SCHEDULE_MAX })}</p>}
-      {props.error && (
-        <p role="alert" className="text-sm text-danger">
-          {props.error}
-        </p>
-      )}
-    </fieldset>
-  );
-}
-
 // ── hoja de contenido genérica ─────────────────────────────────────────────
+
+/** Colores sugeridos para la paleta de vestimenta (tonos de boda habituales, editables). */
+const DRESSCODE_SUGGESTIONS = ["#C9A27A", "#8A9A5B", "#B76E79", "#2F4858", "#E8DCCB", "#6B4E71"] as const;
+
+const INPUT_TYPES: Partial<Record<FieldDef["input"], string>> = { time: "time", email: "email", tel: "tel", url: "url" };
 
 export function ContentSheet(props: {
   sheet: ContentSheetId;
@@ -188,8 +142,11 @@ export function ContentSheet(props: {
   setField: SetField;
   /** Campo de foto (Fase 4.7); se pinta solo si se proporciona */
   renderPhoto?: () => ReactNode;
+  /** Galería (Fase 5 · A5); se pinta solo si se proporciona */
+  renderGallery?: () => ReactNode;
 }) {
   const t = useTranslations("editor.fields");
+  const to = useTranslations("editor.options");
   const tc = useTranslations("editor");
   const fieldError = useFieldError();
   const defs = fieldsOf(props.sheet);
@@ -197,10 +154,11 @@ export function ContentSheet(props: {
 
   return (
     <>
-      {props.sheet === "greeting" && <p className="text-sm text-ink-muted">{tc("markdownHint")}</p>}
+      {(props.sheet === "greeting" || props.sheet === "gifts") && <p className="text-sm text-ink-muted">{tc("markdownHint")}</p>}
       {defs.map((def, i) => {
         const value = getAt(doc, def.path);
         const error = fieldError(props.errors[def.path]);
+        const hint = def.hint ? t(def.hint) : undefined;
         // La barra de formato va tras el último campo que comparte esa clave (los dos nombres)
         const showFormat = def.format && defs.slice(i + 1).every((d) => d.format !== def.format);
         let control: ReactNode;
@@ -208,20 +166,75 @@ export function ContentSheet(props: {
           case "photo":
             control = props.renderPhoto?.() ?? null;
             break;
+          case "gallery":
+            control = props.renderGallery?.() ?? null;
+            break;
           case "schedule":
-            control = <ScheduleEditor items={value as ScheduleItem[]} onChange={(items) => setField(def.path, items)} error={error} />;
+            control = <ScheduleList items={value as InvitationDoc["schedule"]["items"]} onChange={(v) => setField(def.path, v)} error={error} />;
+            break;
+          case "accounts":
+            control = (
+              <>
+                {hint && <p className="text-xs text-ink-muted">{hint}</p>}
+                <AccountsList items={value as InvitationDoc["gifts"]["accounts"]} onChange={(v) => setField(def.path, v)} error={error} />
+              </>
+            );
+            break;
+          case "registry":
+            control = <RegistryList items={value as InvitationDoc["gifts"]["registry"]} onChange={(v) => setField(def.path, v)} error={error} />;
+            break;
+          case "colors":
+            control = <ColorsList value={value as string[]} onChange={(v) => setField(def.path, v)} suggestions={DRESSCODE_SUGGESTIONS} label={t(def.label)} hint={hint ?? ""} />;
+            break;
+          case "date":
+            control = <EventDateField value={(value as string | null) ?? null} onChange={(v) => setField(def.path, v)} error={error} label={t(def.label)} hint={hint ?? ""} />;
+            break;
+          case "timezone":
+            control = <TimezoneSelect value={String(value ?? "Europe/Madrid")} onChange={(v) => setField(def.path, v)} label={t(def.label)} error={error} />;
             break;
           case "checkbox":
             control = (
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" data-field-input={def.path} checked={Boolean(value)} onChange={(e) => setField(def.path, e.target.checked)} className="size-5 accent-primary" />
-                {t(def.label)}
-              </label>
+              <div className="flex flex-col gap-1">
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input type="checkbox" data-field-input={def.path} checked={Boolean(value)} onChange={(e) => setField(def.path, e.target.checked)} className="size-5 accent-primary" />
+                  {t(def.label)}
+                </label>
+                {hint && <p className="pl-8 text-xs text-ink-muted">{hint}</p>}
+              </div>
             );
             break;
-          default:
+          case "select":
             control = (
-              <Field def={def} label={t(def.label)} error={error} hint={def.path === "couple.monogram" || def.path === "couple.connector" || def.path.endsWith("mapsQuery") ? t(`${def.label}Hint`) : undefined}>
+              <Field def={def} label={t(def.label)} error={error} hint={hint}>
+                {(id, describedBy) => (
+                  <select
+                    id={id}
+                    data-field-input={def.path}
+                    value={String(value ?? "")}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={describedBy}
+                    onChange={(e) => {
+                      // Conserva el tipo de la opción (la duración de la agenda es un número)
+                      const opt = def.options?.find((o) => String(o.value) === e.target.value);
+                      setField(def.path, opt ? opt.value : e.target.value);
+                    }}
+                    className={input}
+                  >
+                    {def.options?.map((o) => (
+                      <option key={String(o.value)} value={String(o.value)}>
+                        {o.literal ? o.label : to(o.label)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            );
+            break;
+          default: {
+            // La hora general del evento es opcional: vacía se guarda como null
+            const nullable = def.path === "event.time";
+            control = (
+              <Field def={def} label={t(def.label)} error={error} hint={hint}>
                 {(id, describedBy) =>
                   def.input === "textarea" ? (
                     <textarea
@@ -239,18 +252,29 @@ export function ContentSheet(props: {
                     <input
                       id={id}
                       data-field-input={def.path}
-                      type={def.input === "time" ? "time" : "text"}
+                      type={INPUT_TYPES[def.input] ?? "text"}
+                      inputMode={def.input === "tel" ? "tel" : undefined}
+                      autoComplete="off"
                       value={String(value ?? "")}
                       maxLength={def.max}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={describedBy}
-                      onChange={(e) => setField(def.path, e.target.value)}
+                      onChange={(e) => setField(def.path, nullable && e.target.value === "" ? null : e.target.value)}
                       className={input}
                     />
                   )
                 }
               </Field>
             );
+            if (def.path === "music.url") {
+              control = (
+                <>
+                  {control}
+                  <MusicCheck source={doc.music.source} url={doc.music.url} />
+                </>
+              );
+            }
+          }
         }
         return (
           <div key={def.path} className="flex flex-col gap-2">
@@ -272,5 +296,18 @@ export function ContentSheet(props: {
         );
       })}
     </>
+  );
+}
+
+/** Comprueba el enlace sin cargar nada del proveedor (sin cookies ni rastreo hasta la Fase 8). */
+function MusicCheck(props: { source: InvitationDoc["music"]["source"]; url: string }) {
+  const t = useTranslations("editor.music");
+  if (props.source === "none") return <p className="text-xs text-ink-muted">{t("none")}</p>;
+  if (!props.url.trim()) return null;
+  const ok = musicRef(props.source, props.url) !== null;
+  return (
+    <p role="status" data-testid="music-check" className={`text-sm ${ok ? "text-ink" : "text-danger"}`}>
+      {ok ? t("ok") : t("bad")}
+    </p>
   );
 }

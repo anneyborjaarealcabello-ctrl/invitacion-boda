@@ -9,13 +9,16 @@
  */
 import { randomBytes } from "node:crypto";
 import type { Invitation, PrismaClient } from "@inv/db";
-import type { InvitationDoc } from "@inv/template-engine";
+import { PHOTO_CAPACITY, type InvitationDoc } from "@inv/template-engine";
 import { AppError } from "@/lib/errors";
 import type { StorageProvider } from "../storage/storage";
 import { ImageRejected, MAX_UPLOAD_BYTES, processImage } from "./image";
 
-/** Archivos guardados por invitación (incluye los aún no limpiados). */
-export const MAX_ASSETS_PER_INVITATION = 30;
+/**
+ * Archivos guardados por invitación, incluidos los aún no limpiados (fotos sustituidas o quitadas
+ * que se borran a las 24 h). Margen sobre la capacidad técnica de fotos en uso (F5-1).
+ */
+export const MAX_ASSETS_PER_INVITATION = PHOTO_CAPACITY + 20;
 export const ORPHAN_GRACE_MS = 24 * 60 * 60 * 1000;
 export const ORPHAN_KEEP_VERSIONS = 10;
 

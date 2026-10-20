@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "../catalog";
 import { InvitationView } from "./invitation-view";
-import { mapsUrl, safeMediaUrl } from "./sections";
+import { directionsUrl, safeMediaUrl } from "./sections";
 
 const NOW = new Date("2026-10-19T12:00:00Z");
 const baseDoc = () => createInvitationDoc({ names: ["Lucía", "Tomás"], date: "2027-09-18", time: "18:00" });
@@ -86,7 +86,8 @@ describe("renderizador · contenido (BL-1.x)", () => {
     const d = baseDoc();
     d.ceremony.venue = "Capilla & Co";
     d.ceremony.address = "Calle 1";
-    expect(html(d)).toContain(mapsUrl("Capilla & Co, Calle 1").replace(/&/g, "&amp;"));
+    expect(html(d)).toContain(directionsUrl("Capilla & Co, Calle 1").replace(/&/g, "&amp;"));
+    expect(directionsUrl("Capilla & Co, Calle 1")).toBe("https://www.google.com/maps/dir/?api=1&destination=Capilla%20%26%20Co%2C%20Calle%201");
     expect(html(d)).toContain('rel="noopener noreferrer"');
     d.ceremony.hideMap = true;
     d.party.venue = "";
@@ -100,7 +101,7 @@ describe("renderizador · contenido (BL-1.x)", () => {
       expect(safeMediaUrl(bad)).toBeNull();
     }
     const d = baseDoc();
-    d.hero.photo = { id: "p", url: "javascript:alert(1)", focusX: 50, focusY: 50 };
+    d.hero.photo = { id: "p", url: "javascript:alert(1)", focusX: 50, focusY: 50, alt: "" };
     expect(html(d, "card")).not.toContain("<img");
   });
 });
@@ -129,6 +130,14 @@ describe("renderizador · campos editables y formato (F-041/F-042)", () => {
     const d = baseDoc();
     d.textStyles = { "countdown.title": { bold: true, scale: 200 } };
     expect(html(d)).not.toContain("calc(8cqw * 2)");
+  });
+});
+
+describe("renderizador · galería accesible", () => {
+  it("las fotos de la galería usan su texto alternativo", () => {
+    const d = baseDoc();
+    d.gallery.photos = [{ id: "g", url: "/uploads/aaaaaaaaaaaaaaaaaaaaaa.webp", focusX: 50, focusY: 50, alt: "Lucía y Tomás en la playa" }];
+    expect(html(d)).toContain('alt="Lucía y Tomás en la playa"');
   });
 });
 

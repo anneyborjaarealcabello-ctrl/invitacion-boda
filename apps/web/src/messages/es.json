@@ -93,7 +93,9 @@
     "max_questions": "Máximo 6 preguntas.",
     "timezone": "Elijan una zona horaria válida.",
     "invalid_style": "Elijan una composición y paleta del catálogo.",
-    "invalid": "Revisen este campo."
+    "invalid": "Revisen este campo.",
+    "music_url": "Ese enlace no es de YouTube o no se reconoce. Copien la dirección del vídeo.",
+    "photo_limit": "Han llegado al máximo de fotos de su plan. Quiten alguna para añadir otra."
   },
   "wizard": {
     "title": "Creen su invitación",
@@ -273,12 +275,20 @@
       "schedule": "Programa",
       "design": "Diseño",
       "colors": "Colores",
-      "typography": "Tipografía"
+      "typography": "Tipografía",
+      "countdown": "Cuenta atrás",
+      "gallery": "Galería",
+      "dresscode": "Vestimenta",
+      "gifts": "Regalos",
+      "calendar": "Agenda",
+      "rsvp": "Confirmación de asistencia",
+      "event": "Fecha y hora",
+      "music": "Música",
+      "footer": "Pie de la invitación"
     },
     "menu": {
       "label": "Secciones de la invitación",
       "title": "Secciones",
-      "moreSoon": "El resto de secciones (cuenta atrás, galería, regalos, confirmación…) se podrán editar en la próxima fase.",
       "style": "Estilo",
       "leaveDevice": "Salir de la edición en este dispositivo",
       "close": "Cerrar"
@@ -335,7 +345,59 @@
       "mapButton": "Texto del botón del mapa",
       "hideMap": "Ocultar el botón del mapa",
       "note": "Nota",
-      "scheduleItems": "Momentos del día"
+      "scheduleItems": "Momentos del día",
+      "dateTextHint": "Así se lee en la portada. La fecha real se elige en «Fecha y hora».",
+      "mapButtonHint": "Vacío = «Ver mapa».",
+      "eventDate": "Fecha de la boda",
+      "eventDateHint": "Se usa para la cuenta atrás y para añadir la boda a la agenda.",
+      "eventTime": "Hora de inicio",
+      "eventTimezone": "Zona horaria",
+      "labelDays": "Texto para «días»",
+      "labelsHint": "Vacío = se usan los textos por defecto.",
+      "labelHours": "Texto para «horas»",
+      "labelMinutes": "Texto para «minutos»",
+      "labelSeconds": "Texto para «segundos»",
+      "galleryPhotos": "Fotos",
+      "intro": "Texto de introducción",
+      "dresscodeMen": "Indicaciones para ellos",
+      "dresscodeWomen": "Indicaciones para ellas",
+      "dresscodePalette": "Colores sugeridos",
+      "dresscodePaletteHint": "Hasta 6 colores. Toquen un círculo para cambiarlo.",
+      "inspirationUrl": "Enlace de inspiración (opcional)",
+      "httpsHint": "Debe empezar por https://",
+      "linkLabel": "Texto del enlace",
+      "giftsText": "Texto sobre los regalos",
+      "giftsAccounts": "Cuentas bancarias",
+      "giftsAccountsHint": "Hasta 2 cuentas. Los invitados podrán copiar los datos con un toque.",
+      "giftsRegistry": "Lista de regalos",
+      "giftsExternalUrl": "Enlace a una lista externa (opcional)",
+      "giftsAllowNotice": "Permitir que los invitados avisen de que han hecho un regalo",
+      "calendarEventName": "Nombre del evento en la agenda",
+      "calendarEventNameHint": "Vacío = «Boda de» y sus nombres.",
+      "calendarDuration": "Duración aproximada",
+      "buttonLabel": "Texto del botón",
+      "rsvpSubtitle": "Texto de introducción",
+      "rsvpDeadline": "Fecha límite para responder",
+      "rsvpDeadlineHint": "Texto libre, por ejemplo: «antes del 1 de agosto».",
+      "rsvpChannel": "Cómo quieren recibir las respuestas",
+      "rsvpNotifyEmail": "Email donde recibir las respuestas",
+      "rsvpNotifyEmailHint": "Solo ustedes lo ven; no aparece en la invitación.",
+      "rsvpWhatsapp": "Número de WhatsApp",
+      "rsvpWhatsappHint": "Con prefijo de país, p. ej. +34600000000.",
+      "askCompanions": "Preguntar por acompañantes",
+      "askChildren": "Preguntar por niños",
+      "askDietary": "Preguntar por alergias o intolerancias",
+      "askDietaryHint": "Es un dato de salud: se guarda protegido y solo lo ven ustedes.",
+      "askSong": "Pedir una canción para la fiesta",
+      "askGuestEmail": "Pedir el email del invitado",
+      "rsvpThanksTitle": "Título del mensaje de gracias",
+      "rsvpThanksText": "Mensaje de gracias",
+      "musicSource": "Música de fondo",
+      "musicUrl": "Enlace del vídeo de YouTube",
+      "musicUrlHint": "Copien la dirección del vídeo desde YouTube. La música sonará cuando el invitado la active.",
+      "musicPlayOnOpen": "Intentar reproducir al abrir",
+      "musicPlayOnOpenHint": "Muchos navegadores no permiten que suene sola: si no se puede, el invitado verá un botón para escucharla.",
+      "footerText": "Texto del pie"
     },
     "format": {
       "label": "Formato de {field}",
@@ -348,17 +410,6 @@
       "align_center": "Centrar",
       "align_right": "Alinear a la derecha",
       "reset": "Quitar formato"
-    },
-    "schedule": {
-      "legend": "Momentos del día",
-      "empty": "Todavía no hay momentos. Añadan el primero.",
-      "time": "Hora",
-      "label": "Qué pasa",
-      "up": "Subir el momento {n}",
-      "down": "Bajar el momento {n}",
-      "remove": "Quitar el {n}",
-      "add": "Añadir momento",
-      "max": "Máximo {max} momentos."
     },
     "design": {
       "intro": "Elijan otro diseño: todo lo que escribieron se mantiene.",
@@ -404,6 +455,110 @@
         "quota": "Esta invitación ya tiene demasiadas fotos guardadas. Quiten alguna y prueben más tarde.",
         "network": "No hay conexión. Prueben de nuevo.",
         "generic": "No se pudo subir la foto. Prueben con otra."
+      }
+    },
+    "options": {
+      "channelEmail": "Por email",
+      "channelWhatsapp": "Por WhatsApp",
+      "channelBoth": "Por email y WhatsApp",
+      "musicNone": "Sin música",
+      "musicYoutube": "YouTube"
+    },
+    "lists": {
+      "up": "Subir {item}",
+      "down": "Bajar {item}",
+      "remove": "Quitar {item}",
+      "max": "Máximo {max}.",
+      "schedule": {
+        "legend": "Momentos del día",
+        "empty": "Todavía no hay momentos. Añadan el primero.",
+        "add": "Añadir momento",
+        "item": "el momento {n}",
+        "time": "Hora",
+        "label": "Qué pasa"
+      },
+      "accounts": {
+        "legend": "Cuentas",
+        "empty": "Sin cuentas bancarias.",
+        "add": "Añadir cuenta",
+        "item": "la cuenta {n}",
+        "holder": "Titular",
+        "iban": "IBAN o número de cuenta",
+        "alias": "Alias o banco (opcional)",
+        "ibanWarning": "Revisen el IBAN: parece que falta o sobra algún número. Si no es un IBAN (CBU, CLABE…), pueden dejarlo así."
+      },
+      "registry": {
+        "legend": "Regalos de la lista",
+        "empty": "Sin regalos en la lista.",
+        "add": "Añadir regalo",
+        "item": "el regalo {n}",
+        "emoji": "Icono",
+        "title": "Regalo",
+        "amount": "Importe (opcional)"
+      },
+      "colors": {
+        "color": "Color {n}",
+        "remove": "Quitar el color {n}",
+        "add": "Añadir color",
+        "suggested": "Sugeridos:",
+        "addSuggested": "Añadir {color}"
+      }
+    },
+    "event": {
+      "noDate": "Todavía no tenemos fecha"
+    },
+    "music": {
+      "none": "La invitación no tendrá música.",
+      "ok": "Enlace reconocido. La música se podrá escuchar en la invitación publicada.",
+      "bad": "No reconocemos ese enlace. Copien la dirección del vídeo desde YouTube."
+    },
+    "gallery": {
+      "label": "Fotos de la galería",
+      "count": "{used} de {max} fotos",
+      "heroCounts": "la foto de portada también cuenta",
+      "empty": "Todavía no hay fotos. Pueden elegir varias a la vez.",
+      "tooMany": "No se añadieron {count} fotos: el máximo es {max} por invitación.",
+      "uploading": "Subiendo {done} de {total}…",
+      "add": "Añadir fotos",
+      "full": "Han llegado al máximo de {max} fotos por invitación (portada incluida).",
+      "item": "Foto {n}",
+      "focus": "Encuadre de la foto {n}",
+      "alt": "Descripción para quien no puede ver la foto",
+      "altPlaceholder": "Ej.: Los dos en la playa al atardecer",
+      "up": "Subir la foto {n}",
+      "down": "Bajar la foto {n}",
+      "remove": "Quitar la foto {n}"
+    },
+    "sectionsPanel": {
+      "hint": "Toquen una sección para editarla. Usen las flechas para cambiar el orden. Ocultar una sección no borra lo escrito.",
+      "hintDrag": "Hagan clic en una sección para editarla. Cambien el orden con las flechas, arrastrando o con Alt + ↑/↓. Ocultar una sección no borra lo escrito.",
+      "visible": "Secciones visibles",
+      "moved": "{section}: posición {position} de {total}.",
+      "dragHandle": "Arrastrar para cambiar el orden",
+      "fixed": "Siempre la primera",
+      "up": "Subir {section}",
+      "down": "Bajar {section}",
+      "show": "Mostrar {section}",
+      "addTitle": "Añadir secciones",
+      "allShown": "Todas las secciones están visibles.",
+      "new": "Nueva",
+      "add": "Añadir",
+      "addOne": "Añadir {section}",
+      "added": "{section} añadida.",
+      "general": "Datos generales",
+      "hiddenNotice": "Sección ocultada: {section}. Lo escrito se conserva.",
+      "undoHide": "Deshacer",
+      "desc": {
+        "greeting": "Unas palabras de bienvenida.",
+        "countdown": "Días, horas y minutos que faltan.",
+        "ceremony": "Lugar y hora de la ceremonia, con mapa.",
+        "party": "Lugar y hora de la celebración, con mapa.",
+        "schedule": "Los momentos del día.",
+        "gallery": "Sus fotos favoritas.",
+        "dresscode": "Qué ponerse y colores sugeridos.",
+        "gifts": "Cuentas, lista de regalos o enlace.",
+        "calendar": "Botón para guardar la fecha en la agenda.",
+        "rsvp": "Formulario para confirmar asistencia."
       }
     }
   }

@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { Prisma, type Invitation, type PrismaClient } from "@inv/db";
-import { isFormattableField, validateDocForSave, type InvitationDoc } from "@inv/template-engine";
+import { countDocPhotos, entitlementsFor, isFormattableField, upgradeStoredDoc, validateDocForSave, type InvitationDoc } from "@inv/template-engine";
 import { TOKEN_NAMES, contrastIssues, isFontId, isValidStyle } from "@inv/templates";
 import { z } from "zod";
 import { AppError, zodFieldErrors } from "@/lib/errors";
@@ -90,6 +90,10 @@ function validatePayload(input: { templateId: string; paletteId: string; doc?: u
   }
   const styleErrors = styleFieldErrors(parsed.data, input.templateId, input.paletteId);
   if (Object.keys(styleErrors).length > 0) throw new AppError("VALIDATION", undefined, styleErrors);
+  // Límite de fotos del plan (F5-1); hoy todas las invitaciones están en la beta
+  if (countDocPhotos(parsed.data) > entitlementsFor().maxPhotos) {
+    throw new AppError("VALIDATION", undefined, { "doc.gallery.photos": "photo_limit" });
+  }
   return parsed.data;
 }
 
@@ -253,7 +257,8 @@ export async function readDraft(db: Db, inv: Invitation, now: Date) {
     slug: inv.slug,
     templateId: inv.templateId,
     paletteId: inv.paletteId,
-    doc: inv.doc as InvitationDoc,
+    // Borradores de fases anteriores se entregan en la forma actual (sin tocar lo guardado)
+    doc: upgradeStoredDoc(inv.doc),
     status: inv.status,
     version: inv.docVersion,
     updatedAt: inv.updatedAt.toISOString(),

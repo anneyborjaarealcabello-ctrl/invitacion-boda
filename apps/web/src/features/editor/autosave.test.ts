@@ -214,6 +214,48 @@ describe("autoguardado · al cerrar la página", () => {
     expect(b.calls).toHaveLength(0);
   });
 
+  it("modo estricto de React: desmontar y volver a montar (dispose → resume) sigue guardando", async () => {
+    const { c, calls, last } = setup();
+    c.dispose(); // React ejecuta la limpieza del efecto…
+    c.resume(); // …y lo vuelve a montar con el mismo controlador
+    c.update(withText("a"));
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+    expect(calls).toHaveLength(1);
+    expect(last()?.kind).toBe("saved");
+    c.update(withText("b"));
+    c.flush(); // el botón Guardar también funciona
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("resume reanuda un cambio pendiente que quedó sin enviar al desmontar", async () => {
+    const { c, calls } = setup();
+    c.update(withText("a"));
+    c.dispose();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(calls).toHaveLength(0);
+    c.resume();
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("un guardado confirmado mientras el editor estaba desmontado actualiza la versión (sin 409 después)", async () => {
+    let resolve!: (r: ApiResult<SaveResult>) => void;
+    const slow = new Promise<ApiResult<SaveResult>>((r) => (resolve = r));
+    const { c, calls } = setup([slow]);
+    c.update(withText("a"));
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+    c.dispose();
+    resolve({ ok: true, data: { slug: "s", version: 2, updatedAt: T0, checkpoint: false } });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(c.serverVersion).toBe(2);
+    expect(c.hasUnsaved()).toBe(false);
+    c.resume();
+    c.update(withText("b"));
+    await vi.advanceTimersByTimeAsync(MIN_INTERVAL_MS);
+    expect(calls[1]?.body.version).toBe(2);
+  });
+
   it("dispose cancela lo programado", async () => {
     const { c, calls } = setup();
     c.update(withText("a"));

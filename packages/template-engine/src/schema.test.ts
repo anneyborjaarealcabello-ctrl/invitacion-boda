@@ -30,7 +30,7 @@ describe("invitationDocSchema", () => {
   it("rechaza URLs que no son https", () => {
     const doc = { ...base(), music: { source: "youtube", youtubeUrl: "http://youtube.com/x", autoplay: false } };
     expect(invitationDocSchema.safeParse(doc).success).toBe(false);
-    const ok = { ...base(), music: { source: "youtube", youtubeUrl: "https://youtu.be/abc", autoplay: false } };
+    const ok = { ...base(), music: { source: "youtube", youtubeUrl: "https://youtu.be/dQw4w9WgXcQ", autoplay: false } };
     expect(invitationDocSchema.safeParse(ok).success).toBe(true);
     const js = { ...base(), dresscode: { ...base().dresscode, inspirationUrl: "javascript:alert(1)" } };
     expect(invitationDocSchema.safeParse(js).success).toBe(false);

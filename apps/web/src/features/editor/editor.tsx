@@ -8,6 +8,7 @@
  * - autoguardado en servidor (`autosave.ts`) y copia local (`backup.ts`),
  * - atajos de teclado, botón "atrás" del sistema y detección temprana de conflictos.
  */
+import { upgradeStoredDoc, type SectionId } from "@inv/template-engine";
 import type { TemplateManifest } from "@inv/templates";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -20,26 +21,31 @@ import { AutosaveController, type SaveStatus } from "./autosave";
 import { clearBackup, saveBackup } from "./backup";
 import { ContentSheet, sheetErrors } from "./content-sheets";
 import { CONTENT_SHEETS, STYLE_SHEETS, fieldForServerError, type ContentSheetId, type SheetId } from "./fields";
+import { GalleryField } from "./gallery-field";
 import { PhotoField } from "./photo-field";
+import { SectionsPanel } from "./sections-panel";
 import { LivePreview } from "./preview";
 import { SaveStatusIndicator } from "./save-status";
 import { Sheet } from "./sheet";
-import { editorReducer, initEditorState, sheetIsDirty, visibleSnapshot, type Snapshot } from "./state";
+import { editorReducer, initEditorState, sheetIsDirty, visibleSnapshot, withNormalizedSections, type Snapshot } from "./state";
 import { ColorsSheet, DesignSheet, TypographySheet, colorsBlockedReason } from "./style-sheets";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
+const FINE_POINTER_QUERY = "(pointer: fine)";
 
-function useIsDesktop(): boolean {
+function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (cb) => {
-      const m = window.matchMedia(DESKTOP_QUERY);
+      const m = window.matchMedia(query);
       m.addEventListener("change", cb);
       return () => m.removeEventListener("change", cb);
     },
-    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => window.matchMedia(query).matches,
     () => false,
   );
 }
+
+const useIsDesktop = () => useMediaQuery(DESKTOP_QUERY);
 
 const isContent = (id: SheetId): id is ContentSheetId => (CONTENT_SHEETS as readonly string[]).includes(id);
 const isTyping = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -57,14 +63,24 @@ export function Editor(props: EditorProps) {
   const t = useTranslations("editor");
   const router = useRouter();
   const desktop = useIsDesktop();
-  const serverSnapshot: Snapshot = useMemo(
-    () => ({ doc: props.server.doc, templateId: props.server.templateId, paletteId: props.server.paletteId }),
+  const finePointer = useMediaQuery(FINE_POINTER_QUERY);
+  // Borradores anteriores: se completa la lista de secciones (las nuevas, al final y ocultas)
+  const normalized = useMemo(
+    () => withNormalizedSections({ doc: props.server.doc, templateId: props.server.templateId, paletteId: props.server.paletteId }),
     [props.server],
   );
+  const serverSnapshot: Snapshot = normalized.snapshot;
+  const freshSections = useMemo(() => new Set<SectionId>(normalized.added), [normalized]);
   const [state, dispatch] = useReducer(editorReducer, undefined, () => {
     const s = initEditorState(serverSnapshot);
-    return props.recovered ? editorReducer(s, { type: "adopt", snapshot: props.recovered.snapshot }) : s;
+    return props.recovered ? editorReducer(s, {
+          type: "adopt",
+          // La copia local puede ser de una versión anterior del editor
+          snapshot: withNormalizedSections({ ...props.recovered.snapshot, doc: upgradeStoredDoc(props.recovered.snapshot.doc) }).snapshot,
+        }) : s;
   });
+  const [hiddenNotice, setHiddenNotice] = useState<SectionId | null>(null);
+  const [highlight, setHighlight] = useState<SectionId | null>(null);
   const readOnly = props.server.status === "EXPIRED" || props.server.status === "SUSPENDED";
   const [status, setStatus] = useState<SaveStatus>({ kind: "saved", at: props.server.updatedAt });
   const [sheetErrs, setSheetErrs] = useState<Record<string, string>>({});
@@ -94,7 +110,11 @@ export function Editor(props: EditorProps) {
     );
   }
   const controller = controllerRef.current;
-  useEffect(() => () => controller.dispose(), [controller]);
+  // Montar ⇒ reactivar (el modo estricto de React desmonta y vuelve a montar en desarrollo)
+  useEffect(() => {
+    controller.resume();
+    return () => controller.dispose();
+  }, [controller]);
 
   // Recuperación sobre una versión del servidor más reciente: decisión explícita ⇒ sobrescribir con punto de control
   const recoveredStale = useRef(props.recovered?.stale === true);
@@ -149,7 +169,7 @@ export function Editor(props: EditorProps) {
     }
     const full = await loadDraft(props.slug);
     if (!full.ok) return;
-    const snap = { doc: full.data.doc, templateId: full.data.templateId, paletteId: full.data.paletteId };
+    const snap = withNormalizedSections({ doc: full.data.doc, templateId: full.data.templateId, paletteId: full.data.paletteId }).snapshot;
     controller.useServer(snap, full.data.version, full.data.updatedAt);
     dispatch({ type: "adopt", snapshot: snap });
     setInfo("updatedFromServer");
@@ -278,7 +298,7 @@ export function Editor(props: EditorProps) {
   async function adoptOtherVersion() {
     const full = await loadDraft(props.slug);
     if (!full.ok) return;
-    const snap = { doc: full.data.doc, templateId: full.data.templateId, paletteId: full.data.paletteId };
+    const snap = withNormalizedSections({ doc: full.data.doc, templateId: full.data.templateId, paletteId: full.data.paletteId }).snapshot;
     controller.useServer(snap, full.data.version, full.data.updatedAt);
     dispatch({ type: "adopt", snapshot: snap });
     setConflictOpen(false);
@@ -333,6 +353,19 @@ export function Editor(props: EditorProps) {
               dispatch({ type: "setField", path, value });
               if (sheetErrs[path]) setSheetErrs((errs) => Object.fromEntries(Object.entries(errs).filter(([k]) => k !== path)));
             }}
+            renderGallery={
+              sheet.id === "gallery"
+                ? () => (
+                    <GalleryField
+                      slug={props.slug}
+                      photos={sheet.draft.doc.gallery.photos}
+                      heroPhoto={sheet.draft.doc.hero.photo !== null}
+                      error={sheetErrs["gallery.photos"]}
+                      onChange={(photos) => dispatch({ type: "setField", path: "gallery.photos", value: photos })}
+                    />
+                  )
+                : undefined
+            }
             renderPhoto={
               sheet.id === "hero"
                 ? () => (
@@ -384,36 +417,37 @@ export function Editor(props: EditorProps) {
   );
 
   const sectionMenu = (
-    <nav aria-label={t("menu.label")} className="flex flex-col gap-4">
-      <h2 id="editor-sections" tabIndex={-1} className="font-display text-2xl outline-none">
-        {t("menu.title")}
-      </h2>
-      <ul className="flex flex-col gap-2">
-        {CONTENT_SHEETS.map((id) => (
-          <li key={id}>
-            <button type="button" disabled={readOnly} onClick={() => openSheet(id)} data-testid={`open-${id}`} className="flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-surface px-4 text-left font-semibold hover:border-primary disabled:opacity-50">
-              {t(`sheets.${id}`)}
-              <span aria-hidden className="text-primary">›</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs text-ink-muted">{t("menu.moreSoon")}</p>
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-muted">{t("menu.style")}</h3>
-      <ul className="flex flex-col gap-2">
-        {STYLE_SHEETS.map((id) => (
-          <li key={id}>
-            <button type="button" disabled={readOnly} onClick={() => openSheet(id)} data-testid={`open-${id}`} className="flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-surface px-4 text-left font-semibold hover:border-primary disabled:opacity-50">
-              {t(`sheets.${id}`)}
-              <span aria-hidden className="text-primary">›</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="flex flex-col gap-6">
+      <SectionsPanel
+        sections={present.doc.sections}
+        fresh={freshSections}
+        readOnly={readOnly}
+        allowDrag={desktop && finePointer}
+        onOpen={(id) => openSheet(id)}
+        onToggle={(id, enabled) => {
+          dispatch({ type: "setSectionEnabled", id, enabled });
+          setHiddenNotice(enabled ? null : id);
+        }}
+        onMoveTo={(id, index) => dispatch({ type: "moveSectionTo", id, index })}
+        onHighlight={setHighlight}
+      />
+      <nav aria-labelledby="style-sheets-title" className="flex flex-col gap-2">
+        <h3 id="style-sheets-title" className="text-sm font-semibold uppercase tracking-wider text-ink-muted">{t("menu.style")}</h3>
+        <ul className="flex flex-col gap-2">
+          {STYLE_SHEETS.map((id) => (
+            <li key={id}>
+              <button type="button" disabled={readOnly} onClick={() => openSheet(id)} data-testid={`open-${id}`} className="flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-surface px-4 text-left font-semibold hover:border-primary disabled:opacity-50">
+                {t(`sheets.${id}`)}
+                <span aria-hidden className="text-primary">›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <button type="button" onClick={() => void leaveDevice()} className="min-h-11 self-start text-sm font-semibold text-ink-muted underline underline-offset-4">
         {t("menu.leaveDevice")}
       </button>
-    </nav>
+    </div>
   );
 
   const preview = (
@@ -422,6 +456,7 @@ export function Editor(props: EditorProps) {
       activeField={sheet?.focusField ?? null}
       activeSection={sheet && isContent(sheet.id) ? sheet.id : null}
       framed={desktop}
+      highlightSection={sheet ? null : highlight}
       onPick={(id, field) => (state.sheet ? undefined : openSheet(id, field))}
     />
   );
@@ -452,7 +487,7 @@ export function Editor(props: EditorProps) {
         </div>
       </header>
 
-      {(readOnly || info || state.notice) && (
+      {(readOnly || info || state.notice || hiddenNotice) && (
         <div className="mx-auto mt-3 flex max-w-6xl flex-col gap-2 px-3 lg:px-6">
           {readOnly && (
             <p role="alert" className="rounded-field border border-line bg-surface-2 p-3 text-sm">
@@ -465,6 +500,26 @@ export function Editor(props: EditorProps) {
               <button type="button" onClick={() => dispatch({ type: "dismissNotice" })} className="min-h-11 shrink-0 font-semibold text-primary underline underline-offset-4">
                 {t("notices.dismiss")}
               </button>
+            </p>
+          )}
+          {hiddenNotice && (
+            <p role="status" data-testid="section-hidden-notice" className="flex items-center justify-between gap-3 rounded-field border border-line bg-surface-2 p-3 text-sm">
+              {t("sectionsPanel.hiddenNotice", { section: t(`sheets.${hiddenNotice}`) })}
+              <span className="flex shrink-0 gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    dispatch({ type: "setSectionEnabled", id: hiddenNotice, enabled: true });
+                    setHiddenNotice(null);
+                  }}
+                  className="min-h-11 font-semibold text-primary underline underline-offset-4"
+                >
+                  {t("sectionsPanel.undoHide")}
+                </button>
+                <button type="button" onClick={() => setHiddenNotice(null)} aria-label={t("notices.dismiss")} className="min-h-11 min-w-11 font-semibold text-ink-muted">
+                  ×
+                </button>
+              </span>
             </p>
           )}
           {info && (

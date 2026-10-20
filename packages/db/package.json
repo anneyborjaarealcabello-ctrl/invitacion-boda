@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "dotenv -e ../../.env -- tsx scripts/dev-db.ts",
+    "start:utf8": "dotenv -e ../../.env -- tsx scripts/dev-db.ts --convertir-utf8",
     "generate": "prisma generate",
     "validate": "dotenv -e ../../.env -- prisma validate",
     "migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
@@ -19,7 +20,7 @@
     "templates:sync": "dotenv -e ../../.env -- tsx scripts/sync-templates.ts",
     "test:db": "dotenv -e ../../.env -- vitest run",
     "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",
-    "lint": "prisma validate && prisma format --check"
+    "lint": "dotenv -e ../../.env -- prisma validate && prisma format --check"
   },
   "dependencies": {
     "@prisma/client": "^6.16.0"

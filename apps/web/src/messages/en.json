@@ -93,7 +93,9 @@
     "max_questions": "Up to 6 questions.",
     "timezone": "Choose a valid time zone.",
     "invalid_style": "Choose a layout and palette from the catalog.",
-    "invalid": "Please check this field."
+    "invalid": "Please check this field.",
+    "music_url": "That link isn't from YouTube or can't be recognised. Copy the video's address.",
+    "photo_limit": "You've reached your plan's photo limit. Remove one to add another."
   },
   "wizard": {
     "title": "Create your invitation",
@@ -273,12 +275,20 @@
       "schedule": "Schedule",
       "design": "Design",
       "colors": "Colours",
-      "typography": "Typography"
+      "typography": "Typography",
+      "countdown": "Countdown",
+      "gallery": "Gallery",
+      "dresscode": "Dress code",
+      "gifts": "Gifts",
+      "calendar": "Calendar",
+      "rsvp": "RSVP",
+      "event": "Date and time",
+      "music": "Music",
+      "footer": "Invitation footer"
     },
     "menu": {
       "label": "Invitation sections",
       "title": "Sections",
-      "moreSoon": "The other sections (countdown, gallery, gifts, RSVP…) will be editable in the next phase.",
       "style": "Style",
       "leaveDevice": "Stop editing on this device",
       "close": "Close"
@@ -335,7 +345,59 @@
       "mapButton": "Map button text",
       "hideMap": "Hide the map button",
       "note": "Note",
-      "scheduleItems": "Moments of the day"
+      "scheduleItems": "Moments of the day",
+      "dateTextHint": "This is how it reads on the cover. The actual date is set in “Date and time”.",
+      "mapButtonHint": "Empty = “View map”.",
+      "eventDate": "Wedding date",
+      "eventDateHint": "Used for the countdown and for adding the wedding to calendars.",
+      "eventTime": "Start time",
+      "eventTimezone": "Time zone",
+      "labelDays": "Text for “days”",
+      "labelsHint": "Empty = default texts are used.",
+      "labelHours": "Text for “hours”",
+      "labelMinutes": "Text for “minutes”",
+      "labelSeconds": "Text for “seconds”",
+      "galleryPhotos": "Photos",
+      "intro": "Introduction",
+      "dresscodeMen": "Guidance for him",
+      "dresscodeWomen": "Guidance for her",
+      "dresscodePalette": "Suggested colours",
+      "dresscodePaletteHint": "Up to 6 colours. Tap a circle to change it.",
+      "inspirationUrl": "Inspiration link (optional)",
+      "httpsHint": "Must start with https://",
+      "linkLabel": "Link text",
+      "giftsText": "Text about gifts",
+      "giftsAccounts": "Bank accounts",
+      "giftsAccountsHint": "Up to 2 accounts. Guests can copy the details with one tap.",
+      "giftsRegistry": "Gift list",
+      "giftsExternalUrl": "Link to an external registry (optional)",
+      "giftsAllowNotice": "Let guests tell you they've sent a gift",
+      "calendarEventName": "Event name in the calendar",
+      "calendarEventNameHint": "Empty = “Wedding of” and your names.",
+      "calendarDuration": "Approximate duration",
+      "buttonLabel": "Button text",
+      "rsvpSubtitle": "Introduction",
+      "rsvpDeadline": "Reply-by date",
+      "rsvpDeadlineHint": "Free text, e.g. “by 1 August”.",
+      "rsvpChannel": "How you want to receive replies",
+      "rsvpNotifyEmail": "Email for replies",
+      "rsvpNotifyEmailHint": "Only you can see it; it's not shown on the invitation.",
+      "rsvpWhatsapp": "WhatsApp number",
+      "rsvpWhatsappHint": "With country code, e.g. +34600000000.",
+      "askCompanions": "Ask about plus-ones",
+      "askChildren": "Ask about children",
+      "askDietary": "Ask about allergies or intolerances",
+      "askDietaryHint": "This is health data: it's stored protected and only you can see it.",
+      "askSong": "Ask for a party song",
+      "askGuestEmail": "Ask for the guest's email",
+      "rsvpThanksTitle": "Thank-you title",
+      "rsvpThanksText": "Thank-you message",
+      "musicSource": "Background music",
+      "musicUrl": "YouTube video link",
+      "musicUrlHint": "Copy the video's address from YouTube. Music plays when the guest turns it on.",
+      "musicPlayOnOpen": "Try to play on open",
+      "musicPlayOnOpenHint": "Many browsers don't allow music to start on its own: if it can't, the guest will see a button to play it.",
+      "footerText": "Footer text"
     },
     "format": {
       "label": "Formatting for {field}",
@@ -348,17 +410,6 @@
       "align_center": "Centre",
       "align_right": "Align right",
       "reset": "Clear formatting"
-    },
-    "schedule": {
-      "legend": "Moments of the day",
-      "empty": "No moments yet. Add the first one.",
-      "time": "Time",
-      "label": "What happens",
-      "up": "Move moment {n} up",
-      "down": "Move moment {n} down",
-      "remove": "Remove #{n}",
-      "add": "Add moment",
-      "max": "Up to {max} moments."
     },
     "design": {
       "intro": "Choose another design: everything you wrote is kept.",
@@ -404,6 +455,110 @@
         "quota": "This invitation already has too many stored photos. Remove one and try again later.",
         "network": "You're offline. Please try again.",
         "generic": "The photo couldn't be uploaded. Try another one."
+      }
+    },
+    "options": {
+      "channelEmail": "By email",
+      "channelWhatsapp": "By WhatsApp",
+      "channelBoth": "By email and WhatsApp",
+      "musicNone": "No music",
+      "musicYoutube": "YouTube"
+    },
+    "lists": {
+      "up": "Move {item} up",
+      "down": "Move {item} down",
+      "remove": "Remove {item}",
+      "max": "Maximum {max}.",
+      "schedule": {
+        "legend": "Moments of the day",
+        "empty": "No moments yet. Add the first one.",
+        "add": "Add moment",
+        "item": "moment {n}",
+        "time": "Time",
+        "label": "What happens"
+      },
+      "accounts": {
+        "legend": "Accounts",
+        "empty": "No bank accounts.",
+        "add": "Add account",
+        "item": "account {n}",
+        "holder": "Account holder",
+        "iban": "IBAN or account number",
+        "alias": "Alias or bank (optional)",
+        "ibanWarning": "Check the IBAN: a digit seems to be missing or extra. If it isn't an IBAN, you can leave it as is."
+      },
+      "registry": {
+        "legend": "Registry gifts",
+        "empty": "No gifts on the list.",
+        "add": "Add gift",
+        "item": "gift {n}",
+        "emoji": "Icon",
+        "title": "Gift",
+        "amount": "Amount (optional)"
+      },
+      "colors": {
+        "color": "Colour {n}",
+        "remove": "Remove colour {n}",
+        "add": "Add colour",
+        "suggested": "Suggested:",
+        "addSuggested": "Add {color}"
+      }
+    },
+    "event": {
+      "noDate": "We don't have a date yet"
+    },
+    "music": {
+      "none": "The invitation won't have music.",
+      "ok": "Link recognised. Music can be played on the published invitation.",
+      "bad": "We don't recognise that link. Copy the video's address from YouTube."
+    },
+    "gallery": {
+      "label": "Gallery photos",
+      "count": "{used} of {max} photos",
+      "heroCounts": "the cover photo also counts",
+      "empty": "No photos yet. You can pick several at once.",
+      "tooMany": "{count} photos weren't added: the maximum is {max} per invitation.",
+      "uploading": "Uploading {done} of {total}…",
+      "add": "Add photos",
+      "full": "You've reached the maximum of {max} photos per invitation (cover included).",
+      "item": "Photo {n}",
+      "focus": "Framing of photo {n}",
+      "alt": "Description for people who can't see the photo",
+      "altPlaceholder": "E.g. The two of us on the beach at sunset",
+      "up": "Move photo {n} up",
+      "down": "Move photo {n} down",
+      "remove": "Remove photo {n}"
+    },
+    "sectionsPanel": {
+      "hint": "Tap a section to edit it. Use the arrows to change the order. Hiding a section doesn't delete what you wrote.",
+      "hintDrag": "Click a section to edit it. Reorder with the arrows, by dragging or with Alt + ↑/↓. Hiding a section doesn't delete what you wrote.",
+      "visible": "Visible sections",
+      "moved": "{section}: position {position} of {total}.",
+      "dragHandle": "Drag to reorder",
+      "fixed": "Always first",
+      "up": "Move {section} up",
+      "down": "Move {section} down",
+      "show": "Show {section}",
+      "addTitle": "Add sections",
+      "allShown": "All sections are visible.",
+      "new": "New",
+      "add": "Add",
+      "addOne": "Add {section}",
+      "added": "{section} added.",
+      "general": "General details",
+      "hiddenNotice": "Section hidden: {section}. Your content is kept.",
+      "undoHide": "Undo",
+      "desc": {
+        "greeting": "A few words of welcome.",
+        "countdown": "Days, hours and minutes to go.",
+        "ceremony": "Ceremony place and time, with map.",
+        "party": "Reception place and time, with map.",
+        "schedule": "The moments of the day.",
+        "gallery": "Your favourite photos.",
+        "dresscode": "What to wear and suggested colours.",
+        "gifts": "Accounts, gift list or link.",
+        "calendar": "Button to save the date in calendars.",
+        "rsvp": "Form to confirm attendance."
       }
     }
   }

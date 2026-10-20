@@ -2,7 +2,7 @@ import { createInvitationDoc } from "@inv/template-engine";
 import { TEMPLATES } from "@inv/templates";
 import { describe, expect, it } from "vitest";
 import { setAt } from "./fields";
-import { editorReducer, initEditorState, sheetIsDirty, snapshotEquals, visibleSnapshot, withStyle, type EditorAction, type EditorState, type Snapshot } from "./state";
+import { editorReducer, initEditorState, sectionsAfter, sheetIsDirty, snapshotEquals, visibleSnapshot, withNormalizedSections, withStyle, type EditorAction, type EditorState, type Snapshot } from "./state";
 
 const base = (): Snapshot => ({
   doc: createInvitationDoc({ names: ["Lucía", "Tomás"], date: "2027-09-18" }),
@@ -142,5 +142,59 @@ describe("editor · cambio de plantilla (AT-05, condición 10)", () => {
     s = run(s, { type: "setDraftStyle", templateId: "dev-aurora", paletteId: "rosa" }, { type: "applySheet" });
     expect(s.notice).toBe("colorsReset");
     expect(run(s, { type: "dismissNotice" }).notice).toBeNull();
+  });
+});
+
+describe("editor · panel de secciones (Fase 5 · A2)", () => {
+  const ids = (s: EditorState) => s.history.present.doc.sections.map((x) => x.id);
+  const enabled = (s: EditorState, id: string) => s.history.present.doc.sections.find((x) => x.id === id)?.enabled;
+
+  it("ocultar y mostrar: un paso de historial cada uno, sin borrar el contenido (F5-5)", () => {
+    const s0 = initEditorState({ ...base(), doc: setAt(base().doc, "greeting.text", "Hola a todos") });
+    const s1 = run(s0, { type: "setSectionEnabled", id: "greeting", enabled: false });
+    expect(enabled(s1, "greeting")).toBe(false);
+    expect(s1.history.present.doc.greeting.text).toBe("Hola a todos");
+    expect(s1.history.past).toHaveLength(1);
+    const s2 = run(s1, { type: "setSectionEnabled", id: "greeting", enabled: true });
+    expect(enabled(s2, "greeting")).toBe(true);
+    expect(run(s1, { type: "undo" }).history.present.doc.sections).toEqual(s0.history.present.doc.sections);
+  });
+
+  it("mover con flechas y a una posición; la portada no se mueve ni se oculta", () => {
+    const s0 = initEditorState(base());
+    const up = run(s0, { type: "moveSection", id: "party", direction: -1 });
+    expect(ids(up).indexOf("party")).toBe(ids(s0).indexOf("party") - 1);
+    const to = run(s0, { type: "moveSectionTo", id: "rsvp", index: 1 });
+    expect(ids(to)[0]).toBe("hero");
+    expect(ids(to)[1]).toBe("rsvp");
+    expect(run(s0, { type: "moveSectionTo", id: "rsvp", index: 0 }).history.present.doc.sections[0]?.id).toBe("hero");
+    expect(run(s0, { type: "setSectionEnabled", id: "hero", enabled: false })).toBe(s0);
+    expect(run(s0, { type: "moveSection", id: "greeting", direction: -1 })).toBe(s0); // no sube por encima de la portada
+  });
+
+  it("con una hoja abierta las acciones del panel no hacen nada", () => {
+    const s = run(initEditorState(base()), { type: "openSheet", id: "greeting" });
+    expect(run(s, { type: "setSectionEnabled", id: "greeting", enabled: false })).toBe(s);
+    expect(run(s, { type: "moveSection", id: "party", direction: 1 })).toBe(s);
+  });
+
+  it("sectionsAfter: sin cambio o fuera de rango ⇒ null", () => {
+    const sections = base().doc.sections;
+    const last = sections.at(-1)?.id as Parameters<typeof sectionsAfter>[1]["id"];
+    expect(sectionsAfter(sections, { type: "moveSection", id: last, direction: 1 })).toBeNull();
+    expect(sectionsAfter(sections, { type: "moveSectionTo", id: "greeting", index: 1 })).toBeNull();
+  });
+
+  it("borradores anteriores: se añaden al final y ocultas las secciones que falten (compatibilidad)", () => {
+    const old = base();
+    const legacy = { ...old, doc: { ...old.doc, sections: old.doc.sections.filter((s) => s.id !== "dresscode" && s.id !== "calendar") } };
+    const { snapshot, added } = withNormalizedSections(legacy);
+    expect(added).toEqual(["dresscode", "calendar"]);
+    expect(snapshot.doc.sections.slice(-2)).toEqual([
+      { id: "dresscode", enabled: false },
+      { id: "calendar", enabled: false },
+    ]);
+    // Ya completo ⇒ el mismo objeto (no provoca guardados)
+    expect(withNormalizedSections(snapshot).snapshot).toBe(snapshot);
   });
 });

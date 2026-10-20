@@ -4,7 +4,7 @@
 > Leyenda: ✅ terminada y probada · 🟡 en curso · ⏸ bloqueada · ⬜ pendiente.
 > Plan de referencia: [docs/ARQUITECTURA_Y_PLAN.md](docs/ARQUITECTURA_Y_PLAN.md).
 
-## Última actualización: 19/10/2026
+## Última actualización: 20/10/2026
 
 ### Entorno local
 
@@ -17,6 +17,10 @@
 | Navegador e2e | Microsoft Edge del sistema (`channel: "msedge"`) | Sin descargar binarios de Playwright |
 
 ### Cómo arrancar el entorno local
+
+**Forma sencilla (una sola terminal de Git Bash):** `bash iniciar.sh` en la carpeta del proyecto. Arranca la base de datos, aplica migraciones y datos ficticios y arranca `pnpm dev` (vía corepack) en http://localhost:3000. Ctrl+C lo para todo (base de datos con `pg_ctl stop` y procesos node/postgres de esta carpeta).
+
+Forma detallada:
 
 ```bash
 pnpm install
@@ -36,6 +40,19 @@ Acceso al panel en desarrollo: en `/acceso`, usar `dev-pareja-a@example.test` o 
 Pruebas: `pnpm test` (unitarias) · `pnpm test:int` (integración, requiere `db:start`) · `pnpm --filter @inv/web build` y luego `pnpm test:e2e` (requiere `db:start`, migración y seed).
 
 `.env` en la raíz con secretos aleatorios, ignorado por Git (`.env.example` documenta las variables). Datos de la BD en `packages/db/.dev-pgdata/` (ignorado).
+
+### Verificaciones ejecutadas (20/10/2026, Fase 5 · Etapa A — sin commit, base `7e09f0f`)
+
+| Comando | Resultado |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` (`--force`) | ✅ 8/8 tareas, 0 errores |
+| `pnpm test` | ✅ **324 pruebas** (97 template-engine + 36 templates + 191 web) |
+| `pnpm test:int` | ✅ **56 pruebas** (5 BD + 51 web): incluye límite de fotos, galería protegida en la limpieza y borrador guardado con la forma de la Fase 4 |
+| `pnpm --filter @inv/web build` | ✅ |
+| `pnpm test:e2e` (Playwright + Edge, escritorio y móvil) | ✅ **132 pruebas** = 104 anteriores + 24 de la Etapa A (`editor-phase5.spec.ts`) + 4 de accesibilidad (`a11y.spec.ts`). Repetidas completas sobre la BD ya convertida a UTF-8 |
+| axe-core en e2e (`@axe-core/playwright`, WCAG 2.1 A/AA) | ✅ 0 infracciones: inicio, `/crear`, panel de secciones y 8 hojas (fecha, cuenta atrás, galería, regalos, agenda, confirmación, música, pie), escritorio y móvil |
+| Comprobación manual en `pnpm dev` (navegador) | ✅ añadir sección, cambio de diseño y recarga: autoguardado «Guardado», persistencia, sin aviso de recuperación. Tras convertir la BD: regalo «🥂 Cena en Łódź 🍝» guardado por autoguardado y conservado al recargar |
+| Migraciones | ✅ ninguna; `schema.prisma` sin cambios |
 
 ### Verificaciones ejecutadas (19/10/2026, cierre de la Fase 4 — repetidas completas justo antes del commit; base `cca3d3a`)
 
@@ -304,6 +321,34 @@ Pendiente por diseño (otras fases): AT-08 (secciones), música y estilo por sec
 | F4-6 | La prueba "panel → Editar" agotaba el límite de enlaces mágicos de la pareja de desarrollo compartida | e2e completa | La prueba crea y verifica su propia pareja |
 | F4-7 | `npm init -y` se ejecutó por error en la raíz del proyecto durante el paso 4.0 (la ruta temporal superaba 260 caracteres) | Revisión de `git status` | `package.json` restaurado con `git checkout`; la prueba se hizo en `%TEMP%\inv-sharp-spike` |
 
+## Fase 5 · Etapa A — 🟡 implementada, pendiente de UAT (20/10/2026, sin commit)
+
+Diseño: `docs/DISENO_TECNICO_FASE5.md` §2.2. Decisiones F5-1…F5-7 aprobadas el 20/10/2026.
+
+| Módulo | Qué incluye | Pruebas |
+|---|---|---|
+| A1 · Motor | Música con proveedores extensibles (`music.ts`, hoy YouTube; sin reproducción hasta la Fase 8); `alt` en fotos; esquema ampliado de preguntas del RSVP (sin constructor todavía); `directionsUrl` («Cómo llegar»); `upgradeStoredDoc` (borradores antiguos → forma actual al leerlos); derechos por plan (`entitlements.ts`) | unitarias del motor y plantillas |
+| A2 · Panel de secciones | `sections-panel.tsx`: mostrar/ocultar (no borra el contenido; aviso con Deshacer), ▲▼ en todo dispositivo, arrastre en ordenador, Alt+↑/↓, portada fija, «Añadir secciones» con etiqueta «Nueva», resaltado en la vista; cada acción es un paso del historial | `state.test.ts`, e2e A2 |
+| A3 · Fecha y hora | Hoja «Fecha y hora» (fecha, «Todavía no tenemos fecha» ⇒ `null`, hora opcional, zona horaria); botón «Cómo llegar» en ceremonia y celebración | e2e A3 |
+| A4 · Hojas | Cuenta atrás, Vestimenta (paleta ≤ 6), Regalos (cuentas con aviso de IBAN no bloqueante, lista ≤ 24), Agenda, Confirmación (canal, email, WhatsApp, datos que se piden; alergias como dato protegido), Música, Pie; editor de listas reutilizable (`list-editor.tsx`) | `fields.test.ts`, `special-inputs.test.ts`, e2e A4 |
+| A5 · Galería | `gallery-field.tsx`: subida múltiple, orden, encuadre, texto alternativo, quitar; límite beta 12 fotos por invitación (portada incluida) comprobado también al guardar (`photo_limit`); capacidad técnica 40; cuota de archivos guardados 60; las fotos en uso no se limpian | integración + e2e A5 |
+
+### Errores encontrados y corregidos en la Etapa A
+
+| # | Error | Detectado por | Corrección |
+|---|---|---|---|
+| F5-A1 | Un borrador guardado con la música de la Fase 4 (`youtubeUrl`, `autoplay`) llegaba al editor sin convertir: `readDraft` devolvía el documento de la BD tal cual | e2e de compatibilidad | `upgradeStoredDoc` al leer (y al recuperar la copia local). Lo guardado no se toca hasta que la pareja guarda; si un documento no encaja en el esquema se devuelve tal cual. Prueba de integración con el JSON exacto de la Fase 4 |
+| F5-A2 | Al reordenar con el teclado, el navegador quitaba el foco de la fila movida | e2e de teclado | El panel devuelve el foco al mismo control tras mover |
+| F5-A3 | Error 500 con emojis en desarrollo | Comprobación manual en `pnpm dev` | Ver INC-24 (entorno, no código de la Etapa A) |
+| F5-A4 | En escritorio, al desplazar una hoja larga (Regalos, Confirmación) la cabecera de la hoja quedaba bajo la barra fija del editor: «Aplicar» no se veía y un clic en esa zona pulsaba «Guardar», dejando los cambios de la hoja sin aplicar | Comprobación manual en `pnpm dev` (las e2e no lo veían porque Playwright desplaza antes de pulsar) | En modo panel, la cabecera de la hoja se fija justo debajo de la barra (`sheet.tsx`). Prueba e2e nueva que falla sin la corrección (comprobado) |
+
+### Decisiones técnicas de la Etapa A
+
+- **Dependencia nueva (autorizada el 20/10/2026):** `@axe-core/playwright` (desarrollo) para comprobar la accesibilidad dentro de las e2e. Solo añade ese paquete al lockfile.
+- El arrastre usa el arrastrar y soltar nativo del navegador (sin dependencias) y solo se activa con puntero fino en escritorio; las flechas son siempre la vía principal y accesible.
+- Las flechas mueven entre secciones **visibles**: las ocultas conservan su posición en el documento.
+- La etiqueta «Nueva» se muestra mientras el borrador no se haya guardado con la lista completa de secciones.
+
 ## Incidencias conocidas
 
 | # | Incidencia | Impacto | Estado |
@@ -330,6 +375,8 @@ Pendiente por diseño (otras fases): AT-08 (secciones), música y estilo por sec
 | INC-20 | LCP móvil del editor 2,7 s (simulado): el contenido se carga en el cliente tras canjear la sesión | Solo el editor (RNF-01 aplica a la invitación pública) | Valorar precarga en servidor con la sesión del panel |
 | INC-21 | Sin pruebas en WebKit/Safari ni en navegadores integrados (WhatsApp/Instagram); HEIC no admitido | Posibles diferencias con cookies, `<dialog>` e historial | Prueba manual en dispositivos antes de la beta |
 | INC-22 | Las e2e dejan borradores `e2e-*` y fotos en `.dev-storage/` | Solo datos de desarrollo | Igual que INC-6: limpieza al montar CI con BD efímera |
+| INC-24 | ~~La BD de desarrollo estaba en **WIN1252**~~ ✅ Resuelta el 20/10/2026 con autorización: convertida con `start:utf8`; la anterior se conserva como `invitaciones_win1252_2026-10-20T12:21:25` (sin borrar), la nueva está en UTF-8 con migraciones y datos ficticios. Detalle original: la BD de desarrollo existente estaba en **WIN1252** (initdb tomó la configuración regional de Windows): emojis (🎁 en la lista de regalos) y letras fuera de Europa occidental (p. ej. «Ł») dan error 500 al guardar. Tildes y ñ funcionan | Solo desarrollo local (producción usará UTF-8). Afecta a la UAT si se usan emojis | `dev-db.ts` ya crea clústeres y bases nuevas en UTF-8 y avisa al arrancar. Para otro equipo con una base antigua: `pnpm --filter @inv/db start:utf8` (renombra la base como copia y crea una nueva vacía en UTF-8; después migrar y sembrar) |
+| INC-25 | Las letras que no tienen equivalente ASCII simple (p. ej. «Ł») desaparecen de la dirección de la invitación (`Łucja` → `ucja-y-zoe`) | Cosmético; el nombre se muestra bien en la invitación | Transliterar en `asciiWord` (fuera de la Etapa A) |
 
 ## Fases
 
@@ -339,7 +386,7 @@ Pendiente por diseño (otras fases): AT-08 (secciones), música y estilo por sec
 | 2 · Creación inicial | ✅ | Ver arriba |
 | 3 · Catálogo y sistema de diseño | ✅ | Auditada (sin commit). Catálogo provisional 4×2: el definitivo depende de D-6 |
 | 4 · Editor visual | ✅ | Confirmada (commit de cierre). Incluye autoguardado (E-3) y foto de portada (C-4); ver "Fase 4" |
-| 5 · Secciones dinámicas | ⬜ | Reglas de secciones ya probadas en el motor |
+| 5 · Secciones dinámicas | 🟡 | **Etapa A implementada y probada (sin commit), pendiente de UAT**. Etapas B (composición por plantilla, F5-7; historia, menú, alojamiento, transporte) y C (constructor de preguntas) sin empezar |
 | 6 · Guardado, historial, vista previa | ⬜ | |
 | 7 · Publicación y pagos | ⬜ | |
 | 8 · Invitación pública | ⬜ | .ics ya disponible en el motor |
@@ -359,3 +406,7 @@ Pendiente por diseño (otras fases): AT-08 (secciones), música y estilo por sec
 - Hashtag por defecto sin marca: `#LuciaYTomas` [P].
 - RSVP: deduplicación por email; sin email, por nombre normalizado [P].
 - Pareja ajena → 403 (AT-23), aunque revela que el slug existe; los slugs serán públicos al publicar.
+- **next-intl sin su plugin (20/10/2026):** `next.config.ts` declara a mano el alias `next-intl/config` → `./src/i18n/request.ts` (webpack, ruta absoluta; Turbopack, relativa), que era lo único que hacía `next-intl/plugin` aquí. Motivo: el plugin de next-intl ≥ 4.5 importa `@swc/core` al cargarse (para su extractor experimental) y Smart App Control bloquea ese binario en este PC desde el 20/10/2026, lo que impedía `next dev` y `next start`. Sin cambios de dependencias ni de la seguridad de Windows. Verificado: `pnpm dev` arranca en Git Bash (Ready en 3,2 s) y la app responde en `localhost:3000`; build 1 min (ya no hace falta el respaldo WASM de INC-1); 292 unitarias y 104 e2e en verde. Si en el futuro se usan funciones experimentales de next-intl (extracción, catálogos), habrá que volver al plugin.
+- **ESLint resuelve sus plugins desde `eslint-config-next` (20/10/2026):** `apps/web/eslint.config.mjs` usa `resolvePluginsRelativeTo` con la carpeta de `eslint-config-next`, que es quien declara los plugins (react-hooks, jsx-a11y, @typescript-eslint…). Con pnpm 10 no se exponen en la raíz de `node_modules`, así que el lint solo funcionaba con una instalación antigua y fallaba en una limpia (CI, Codespaces). Sin cambios de dependencias. Verificado: `pnpm lint --force` 4/4 y las reglas siguen activas (prueba con una variable sin usar ⇒ aviso).
+- **Lint de `@inv/db` carga `.env` (20/10/2026):** el script `lint` antepone `dotenv -e ../../.env --` a `prisma validate`, como el resto de scripts del paquete; antes solo pasaba en local por la caché de turbo. Compatible con CI (sin `.env`, `DATABASE_URL` del entorno; dotenv no sobrescribe variables existentes). Verificado: `pnpm lint --force` 4/4 sin exportar variables y simulación de CI correcta.
+- **Autoguardado en modo desarrollo (20/10/2026, corrección):** en `pnpm dev` el autoguardado y el botón Guardar no enviaban nada (en producción sí: las e2e usan la build). Causa: el modo estricto de React (solo en desarrollo) monta, desmonta y vuelve a montar los efectos; la limpieza llamaba a `controller.dispose()` y el editor reutilizaba el mismo controlador ya desechado, cuyo `send()` salía sin enviar. Corrección: `AutosaveController.resume()` al montar (`editor.tsx`) y, si un guardado confirma mientras el editor está desmontado, la versión se registra igualmente (evita un 409 posterior). 3 pruebas unitarias nuevas (doble montaje, cambio pendiente al desmontar, guardado confirmado durante el desmontaje). Verificado en `pnpm dev` (17 comprobaciones: nombres, textos, colores, ceremonia, tipografía, Guardar independiente y sin duplicados, recarga, reapertura, estados del indicador, 0 errores de API/consola) y en producción (104 e2e).

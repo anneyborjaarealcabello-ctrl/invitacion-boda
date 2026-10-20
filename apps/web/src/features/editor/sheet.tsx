@@ -70,7 +70,9 @@ export function Sheet(props: SheetProps) {
   }, [props.cancelRequest]);
 
   const header = (
-    <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-bg px-3 py-2">
+    // En el panel de escritorio la página es quien desplaza: la cabecera de la hoja se queda justo
+    // debajo de la barra fija del editor (h-16 + borde) para que Aplicar/Cancelar no queden tapados
+    <div className={`sticky z-10 flex items-center gap-2 border-b border-line bg-bg px-3 py-2 ${props.presentation === "panel" ? "top-[65px]" : "top-0"}`}>
       <button type="button" onClick={requestCancel} className="min-h-11 rounded-full px-3 font-semibold text-ink-muted hover:bg-surface-2">
         {t("cancel")}
       </button>

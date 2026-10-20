@@ -37,6 +37,21 @@ Siguen pendientes de confirmación: **C-3** (edición en el sitio), **C-4** (fot
 
 La Fase 4 fue autorizada e implementada el 19/10/2026 (resultados en `DEVELOPMENT_PROGRESS.md`); confirmada en el commit de cierre de la Fase 4.
 
+### 0.2 Decisiones de la auditoría UAT (20/10/2026)
+
+Contexto: `docs/UAT_MATRIZ_80_REQUISITOS.md` y `docs/UAT_ROADMAP_Y_ARQUITECTURA.md`.
+
+| Id | Estado | Contenido aprobado y ajustes de la propietaria |
+|---|---|---|
+| U-1 | **Aprobada (A, con ajustes)** | La matriz de 80 requisitos es la referencia oficial del alcance funcional; se mantiene el roadmap revisado. Ajuste: cada requisito tiene **una sola clasificación principal** (corregido el recuento: 45 beta + 23 comercial + 8 premium + 4 posterior = 80; las ampliaciones de 13, 14, 47, 51, 71, 75 y 79 son notas, no categorías) |
+| U-2 | **Aprobada (A, con ajustes)** | Fase 5 incluye Historia, Alojamiento, Transporte y Menú informativo (opcionales, **desactivadas por defecto pero fáciles de descubrir y activar**), edición de fecha/hora/zona horaria en el editor y botón «Cómo llegar». Calidad visual exigida: historia como línea de tiempo elegante con fotos; menú con aspecto de carta cuidada; alojamiento y transporte integrados en el estilo de cada plantilla. Funcionamiento en móvil, tableta y ordenador; contenido conservado al cambiar de plantilla |
+| U-7 | **Aprobada (A, con ajustes)** | Preguntas del RSVP de tipo texto, opción única y sí/no, con respuesta por persona. Añadidos: preguntas obligatorias u opcionales; plantillas preconfiguradas (menú, transporte, alojamiento); opciones infantiles; respuestas individuales de acompañantes y niños; totales por opción y exportación futura a Excel. **Alergias e intolerancias en un campo separado, protegido y de acceso restringido**, nunca como pregunta personalizada. **Menú informativo y selección de menú son conceptos distintos** (conectables en una evolución posterior) |
+| U-3 | **Aprobada (20/10/2026, vía D-P1)** | La apertura premium se adelanta: vista de invitado privada (P1) y sobre + lacre + apertura (P2). Se repite en cada nueva visita, no al recargar en la misma; siempre saltable y siempre se puede volver a ver. Ver `docs/PLAN_EXPERIENCIA_PREMIUM.md` |
+| U-8 | Pendiente | Se revisa antes de la Fase 8 (invitación pública) |
+| U-4, U-5, U-6 | Pendientes | No bloquean la beta |
+
+Diseño técnico derivado: `docs/DISENO_TECNICO_FASE5.md` (pendiente de aprobación).
+
 ## 1. Directrices tomadas (aprobadas el 19/10/2026; ver §0)
 
 | Id | Directriz | Efecto en el plan | Decisión original afectada |
@@ -91,7 +106,7 @@ No se propone nombre ni dominio. Decisiones que dependen de D-3:
 | D-4 | Mercados y monedas | Provisional: EU/EUR + LatAm/USD | Antes de 7b |
 | D-5 | Precio y política de descuentos (sin tachados ficticios) | Abierta | Antes de 7b; condiciona el mensaje de fin de beta |
 | D-6 | Catálogo comercial | Provisional 4×2; plan en `PLAN_MEJORA_CATALOGO.md` | Antes de la beta abierta |
-| D-7 | Música: solo YouTube | Provisional; **P1-10**: hoy acepta cualquier `https` | Restringir en Fase 5 |
+| D-7 | Música | **Revisada el 20/10/2026 (D-P2):** biblioteca propia, empezando solo con pistas de demostración de uso autorizado; sin compras ni contrataciones sin autorización; canción propia de los novios prevista tras revisión legal; YouTube validado (Etapa A) como configuración | Implementación en P3 de `PLAN_EXPERIENCIA_PREMIUM.md` |
 | D-8 | Caducidad de borradores 30 días | Provisional | Antes de 12a (retención) |
 | D-9 | Acceso por enlace mágico | Provisional | — |
 | D-10 | Proveedores: correo, almacenamiento, rate limit, hosting, observabilidad | Abierta | 12a (almacenamiento antes de la Fase 4 si C-4 = sí, al menos la interfaz) |

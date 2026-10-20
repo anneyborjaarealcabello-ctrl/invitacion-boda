@@ -101,10 +101,10 @@ describe("checklist de completitud (BL-16)", () => {
   });
   it("marca cada ítem al completarlo", () => {
     const d = createInvitationDoc({ names: ["Lucía", "Tomás"], date: "2027-09-18" });
-    d.hero.photo = { id: "p", url: "https://x.test/p.webp", focusX: 50, focusY: 50 };
+    d.hero.photo = { id: "p", url: "https://x.test/p.webp", focusX: 50, focusY: 50, alt: "" };
     d.ceremony.venue = "Capilla";
     d.greeting.text = "Hola";
-    d.gallery.photos = [{ id: "g", url: "https://x.test/g.webp", focusX: 50, focusY: 50 }];
+    d.gallery.photos = [{ id: "g", url: "https://x.test/g.webp", focusX: 50, focusY: 50, alt: "" }];
     d.rsvp.notifyEmail = "lucia@example.com";
     expect(Object.values(completeness(d)).every(Boolean)).toBe(true);
   });

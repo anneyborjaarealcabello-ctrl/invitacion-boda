@@ -11,7 +11,7 @@
  * 6. Cambiar de plantilla nunca toca el contenido; los ajustes de color se conservan si siguen
  *    siendo legibles (AA) y, si no, se restauran los del diseño con aviso (§12, condición 10).
  */
-import type { InvitationDoc } from "@inv/template-engine";
+import { FIXED_SECTION, moveSection, normalizeSections, setSectionEnabled, type InvitationDoc, type SectionId } from "@inv/template-engine";
 import { contrastIssues } from "@inv/templates";
 import { commit, initHistory, redo, reset, undo, type History } from "./history";
 import { getAt, setAt, type SheetId } from "./fields";
@@ -52,7 +52,11 @@ export type EditorAction =
   | { type: "replace"; snapshot: Snapshot }
   /** Adoptar la versión del servidor como un paso más: Deshacer recupera la de este dispositivo */
   | { type: "adopt"; snapshot: Snapshot }
-  | { type: "dismissNotice" };
+  | { type: "dismissNotice" }
+  /** Panel de secciones (Fase 5 · A2): cada acción es un paso del historial */
+  | { type: "setSectionEnabled"; id: SectionId; enabled: boolean }
+  | { type: "moveSection"; id: SectionId; direction: -1 | 1 }
+  | { type: "moveSectionTo"; id: SectionId; index: number };
 
 export function snapshotEquals(a: Snapshot, b: Snapshot): boolean {
   return (
@@ -143,7 +147,52 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { history: reset(action.snapshot), sheet: null, notice: null };
     case "adopt":
       return { ...state, sheet: null, history: commit(state.history, action.snapshot, { equals: snapshotEquals }) };
+    case "setSectionEnabled":
+    case "moveSection":
+    case "moveSectionTo": {
+      if (state.sheet) return state;
+      const present = state.history.present;
+      const sections = sectionsAfter(present.doc.sections, action);
+      if (!sections) return state;
+      const next = { ...present, doc: setAt(present.doc, "sections", sections) };
+      return { ...state, notice: null, history: commit(state.history, next, { equals: snapshotEquals }) };
+    }
     case "dismissNotice":
       return { ...state, notice: null };
   }
+}
+
+type SectionAction = Extract<EditorAction, { type: "setSectionEnabled" | "moveSection" | "moveSectionTo" }>;
+
+/**
+ * Lista de secciones tras una acción del panel, o null si no procede (portada, fuera de rango).
+ * Las reglas son las del motor (BL-1.2, BL-1.3): la portada es fija y siempre la primera.
+ * Ocultar no borra el contenido de la sección (F5-5).
+ */
+export function sectionsAfter(current: InvitationDoc["sections"], action: SectionAction): InvitationDoc["sections"] | null {
+  const sections = normalizeSections(current).sections;
+  if (action.id === FIXED_SECTION) return null;
+  try {
+    if (action.type === "setSectionEnabled") return setSectionEnabled(sections, action.id, action.enabled);
+    if (action.type === "moveSection") return moveSection(sections, action.id, action.direction);
+  } catch {
+    return null;
+  }
+  const from = sections.findIndex((s) => s.id === action.id);
+  const to = Math.max(1, Math.min(sections.length - 1, Math.round(action.index)));
+  if (from < 1 || from === to) return null;
+  const next = [...sections];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved as (typeof next)[number]);
+  return next;
+}
+
+/**
+ * Documento con la lista de secciones completa (las que el producto añadió después de crear el
+ * borrador, al final y ocultas) y los ids de esas secciones nuevas (etiqueta «Nueva»).
+ */
+export function withNormalizedSections(snapshot: Snapshot): { snapshot: Snapshot; added: SectionId[] } {
+  const { sections, added } = normalizeSections(snapshot.doc.sections);
+  if (added.length === 0 && JSON.stringify(sections) === JSON.stringify(snapshot.doc.sections)) return { snapshot, added };
+  return { snapshot: { ...snapshot, doc: setAt(snapshot.doc, "sections", sections) }, added };
 }

@@ -164,9 +164,21 @@ export class AutosaveController {
     void this.deps.save(body, { keepalive: true });
   }
 
+  /** El editor se desmonta: no se programan más envíos (un envío en vuelo sí actualiza la versión). */
   dispose(): void {
     this.disposed = true;
     this.cancelTimer();
+  }
+
+  /**
+   * El editor se vuelve a montar con el mismo controlador. En desarrollo, el modo estricto de React
+   * desmonta y monta los efectos una vez (y Fast Refresh puede repetirlo): sin esto, el controlador
+   * quedaba desechado y no volvía a guardar.
+   */
+  resume(): void {
+    if (!this.disposed) return;
+    this.disposed = false;
+    if (!this.paused && !this.inFlight && this.hasUnsaved()) this.schedule(DEBOUNCE_MS);
   }
 
   // ── interno ──────────────────────────────────────────────────────────────
@@ -203,13 +215,15 @@ export class AutosaveController {
     this.setStatus({ kind: "saving" });
     const r = await this.deps.save(this.body(kind, overwrite));
     this.inFlight = false;
-    if (this.disposed) return;
 
     if (r.ok) {
+      // Lo que el servidor confirmó se registra siempre (aunque el editor se haya desmontado
+      // entretanto): si vuelve a montarse, el siguiente guardado usa la versión correcta
       this.failures = 0;
       this.version = r.data.version;
       this.saved = snapshot;
       this.savedAt = r.data.updatedAt;
+      if (this.disposed) return;
       this.deps.onSaved?.(r.data, snapshot);
       const queued = this.queued;
       this.queued = null;
@@ -224,6 +238,7 @@ export class AutosaveController {
     }
 
     this.queued = null;
+    if (this.disposed) return;
     const { code, status } = r.error;
     if (status === 409 || code === "CONFLICT_VERSION") return this.pause("conflict", { kind: "conflict" });
     if (status === 401) return this.pause("expired", { kind: "expired" });

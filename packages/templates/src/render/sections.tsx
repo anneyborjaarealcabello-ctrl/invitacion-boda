@@ -56,6 +56,11 @@ export function mapsUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+/** «Cómo llegar» (requisito 26): abre la ruta hasta el lugar en la app de mapas del móvil. */
+export function directionsUrl(destination: string): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+}
+
 export function formatEventDate(date: string, lang: string): string {
   return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 }
@@ -267,7 +272,7 @@ function Venue({ doc, t, which, embedded }: SectionContext & { which: "ceremony"
       )}
       {!v.hideMap && query && (
         <a
-          href={mapsUrl(query)}
+          href={directionsUrl(query)}
           target="_blank"
           rel="noopener noreferrer"
           style={{ display: "inline-block", marginTop: "2cqw", color: "var(--inv-title)", fontSize: "3.8cqw", border: "1px solid var(--inv-accent)", borderRadius: "999px", padding: "2cqw 5cqw", textDecoration: "none" }}
@@ -306,11 +311,11 @@ export function Gallery({ doc, t, embedded }: SectionContext) {
     <Section id="gallery">
       <Title doc={doc} embedded={embedded} field="gallery.title">{textOr(doc.gallery.title, t.galleryTitle)}</Title>
       {photos.length === 0 ? (
-        <p style={{ ...mutedStyle, border: "1px solid var(--inv-accent)", borderRadius: "2cqw", padding: "12cqw 4cqw" }}>{t.photosPlaceholder}</p>
+        <p data-field="gallery.photos" style={{ ...mutedStyle, border: "1px solid var(--inv-accent)", borderRadius: "2cqw", padding: "12cqw 4cqw" }}>{t.photosPlaceholder}</p>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2cqw" }}>
+        <div data-field="gallery.photos" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2cqw" }}>
           {photos.map((p) => (
-            <img key={p.id} src={p.safe as string} alt="" loading="lazy" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", objectPosition: `${p.focusX}% ${p.focusY}%`, borderRadius: "1.5cqw" }} />
+            <img key={p.id} src={p.safe as string} alt={p.alt} loading="lazy" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", objectPosition: `${p.focusX}% ${p.focusY}%`, borderRadius: "1.5cqw" }} />
           ))}
         </div>
       )}

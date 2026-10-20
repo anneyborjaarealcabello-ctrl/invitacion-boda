@@ -6,3 +6,5 @@ export * from "./markdown-lite";
 export * from "./ics";
 export * from "./defaults";
 export * from "./fields";
+export * from "./music";
+export * from "./entitlements";

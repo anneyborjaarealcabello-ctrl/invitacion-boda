@@ -356,3 +356,30 @@ describe("POST /api/v1/invitations · createDraftInvitation", () => {
     });
   });
 });
+
+describe("compatibilidad: borrador guardado con la forma de la Fase 4 (F5 · §3.5)", () => {
+  it("se lee en la forma actual, se edita y se guarda sin perder la música ni el encuadre", async () => {
+    const created = await createDraftInvitation(prisma, input({ contact: { email: "test-inv-legacy@example.test" } }), ctx());
+    // Se escribe en la BD exactamente lo que guardaba la Fase 4 (sin pasar por el esquema actual)
+    const base = doc();
+    const legacy = {
+      ...base,
+      music: { source: "youtube", youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", autoplay: true },
+      sections: base.sections.filter((s) => s.id !== "dresscode"),
+    };
+    await prisma.invitation.update({ where: { slug: created.slug }, data: { doc: legacy } });
+
+    const d = await getDraftForEdit(prisma, created.slug, created.editKey, NOW);
+    expect(d.doc.music).toEqual({ source: "youtube", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", playOnOpen: true });
+    expect(d.doc.couple.names).toEqual(["Zoé", "Íñigo"]);
+    // Lo guardado no se toca hasta que la pareja guarde
+    const raw = (await prisma.invitation.findUniqueOrThrow({ where: { slug: created.slug } })).doc as { music: { youtubeUrl?: string } };
+    expect(raw.music.youtubeUrl).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+
+    const edited = { ...d.doc, greeting: { ...d.doc.greeting, text: "Editado tras la Fase 5" } };
+    await updateDraft(prisma, created.slug, created.editKey, upd({ doc: edited, version: d.version }), LATER);
+    const after = await getDraftForEdit(prisma, created.slug, created.editKey, NOW);
+    expect(after.doc.music).toEqual(d.doc.music);
+    expect(after.doc.greeting.text).toBe("Editado tras la Fase 5");
+  });
+});

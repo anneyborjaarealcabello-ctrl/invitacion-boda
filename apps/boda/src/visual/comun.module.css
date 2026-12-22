@@ -1,0 +1,945 @@
+/*
+ * V0 · «Érase una vez» — estilos compartidos por los dos prototipos.
+ * Solo se animan `transform` y `opacity` (salvo el vuelo de la tarjeta, documentado en sobre.tsx).
+ * Todo lo animado tiene alternativa con `prefers-reduced-motion` o con el interruptor
+ * «Reducir animaciones» (clase `.reducido` en la raíz).
+ */
+
+/* Textura de papel de algodón: ruido fractal muy suave sobre el color base */
+.papel {
+  background-color: var(--eu-papel, #f6f0e6);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.31 0 0 0 0 0.27 0 0 0 0 0.24 0 0 0 0.075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.09' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* ── capa de apertura ─────────────────────────────────────────────── */
+
+.capa {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.capaFondo {
+  position: absolute;
+  inset: 0;
+}
+
+.escenario {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  width: 100%;
+  padding: 0 1rem;
+}
+
+.encabezadoSobre {
+  font-family: var(--eu-caligrafia);
+  color: var(--eu-tinta);
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  text-align: center;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.sobre {
+  position: relative;
+  width: min(86vw, 25rem);
+  aspect-ratio: 1.45;
+  perspective: 1300px;
+  filter: drop-shadow(0 18px 26px rgba(80, 69, 63, 0.18)) drop-shadow(0 3px 6px rgba(80, 69, 63, 0.12));
+  animation: flotar 5.5s ease-in-out infinite;
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(-0.4deg); }
+  50% { transform: translateY(-6px) rotate(0.4deg); }
+}
+
+.trasera {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tarjeta {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 7%;
+  bottom: 5%;
+  z-index: 2;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(80, 69, 63, 0.18);
+}
+
+.bolsillo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.solapa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 60%;
+  z-index: 4;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.solapaCara {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.solapaDentro {
+  transform: rotateX(180deg);
+}
+
+.solapaBordes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* sombra de la solapa sobre el bolsillo (desaparece al abrir) */
+.solapaSombra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 63%;
+  z-index: 3;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: rgba(80, 69, 63, 0.16);
+  filter: blur(2.5px);
+  transform: translateY(3px);
+  pointer-events: none;
+}
+
+.lacre {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  z-index: 5;
+  width: 27%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.lacreBoton {
+  position: absolute;
+  inset: -8%;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lacreBoton:focus-visible {
+  outline: 3px solid var(--eu-tinta);
+  outline-offset: 2px;
+}
+
+.lacreMitad {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.lacreMitad svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 3px rgba(60, 40, 30, 0.3));
+}
+
+/* las mitades se solapan un poco para que no se vea la unión */
+.lacreIzq { clip-path: inset(0 49.4% 0 0); }
+.lacreDer { clip-path: inset(0 0 0 49.4%); }
+
+/* Invitación a tocar: halo que respira alrededor del lacre */
+.lacreHalo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  border: 1.5px solid var(--eu-halo, rgba(197, 164, 123, 0.75));
+  animation: halo 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes halo {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.pista {
+  font-family: var(--eu-texto);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--eu-tinta);
+  margin: 0;
+  text-align: center;
+}
+
+.saltar {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 70;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(80, 69, 63, 0.35);
+  background: rgba(246, 240, 230, 0.88);
+  backdrop-filter: blur(6px);
+  color: var(--eu-tinta);
+  font-family: var(--eu-texto);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.saltar:focus-visible { outline: 3px solid var(--eu-tinta); outline-offset: 3px; }
+
+/* Tarjeta en vuelo: sale del sobre y crece con escala uniforme (compuesta por la GPU) */
+.vuelo {
+  position: fixed;
+  z-index: 65;
+  border-radius: 4px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  box-shadow: 0 30px 60px rgba(80, 69, 63, 0.22);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Tarjeta a tamaño final: se despliega por recorte y luego se abre como un libro */
+.vueloFinal {
+  position: fixed;
+  z-index: 66;
+  overflow: hidden;
+  transform-origin: 0 50%;
+  box-shadow: 0 30px 60px rgba(80, 69, 63, 0.18);
+  will-change: transform, opacity, clip-path;
+  pointer-events: none;
+}
+
+/* Al tocar el lacre el sobre deja de flotar: la tarjeta sale de un sitio fijo */
+.capa[data-fase="abriendo"] .sobre { animation-play-state: paused; }
+
+.vueloCapa {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* ── controles flotantes ─────────────────────────────────────────── */
+
+.controles {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.barraControles {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.redondo {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(80, 69, 63, 0.25);
+  background: rgba(251, 247, 240, 0.92);
+  backdrop-filter: blur(6px);
+  color: var(--eu-tinta);
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(80, 69, 63, 0.14);
+}
+
+.redondo:focus-visible { outline: 3px solid var(--eu-tinta); outline-offset: 2px; }
+
+.insigniaDemo {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--eu-tinta);
+  color: #fbf7f0;
+  font-family: var(--eu-texto);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.menu {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-radius: 14px;
+  background: rgba(251, 247, 240, 0.97);
+  border: 1px solid rgba(80, 69, 63, 0.18);
+  box-shadow: 0 12px 30px rgba(80, 69, 63, 0.18);
+}
+
+.menuOpcion {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--eu-tinta);
+  font-family: var(--eu-texto);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.creditoMusica {
+  max-width: 17rem;
+  margin: 0.2rem 0.6rem 0.3rem;
+  color: #5e534c;
+  font-family: var(--eu-texto);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.menuOpcion:hover { background: rgba(80, 69, 63, 0.06); }
+.menuOpcion:focus-visible { outline: 3px solid var(--eu-tinta); outline-offset: -2px; }
+
+.boton {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(80, 69, 63, 0.28);
+  background: rgba(251, 247, 240, 0.92);
+  backdrop-filter: blur(6px);
+  color: var(--eu-tinta);
+  font-family: var(--eu-texto);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(80, 69, 63, 0.12);
+}
+
+.boton:focus-visible { outline: 3px solid var(--eu-tinta); outline-offset: 2px; }
+
+.ecualizador {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.ecualizador span {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(0.3);
+}
+
+.sonando .ecualizador span { animation: barra 0.9s ease-in-out infinite; }
+.sonando .ecualizador span:nth-child(2) { animation-delay: -0.3s; }
+.sonando .ecualizador span:nth-child(3) { animation-delay: -0.6s; }
+
+@keyframes barra {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+.etiquetaDemo {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  background: rgba(80, 69, 63, 0.08);
+  color: var(--eu-tinta);
+  font-family: var(--eu-texto);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.notaDemo {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(80, 69, 63, 0.4);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--eu-tinta);
+  font-family: var(--eu-texto);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* ── lluvia de pétalos (una vez, breve) ─────────────────────────── */
+
+.petalos {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.petalo {
+  will-change: transform, opacity;
+  position: absolute;
+  top: -8%;
+  width: 22px;
+  height: 24px;
+  opacity: 0;
+  animation: caer var(--dur, 5s) cubic-bezier(0.35, 0.1, 0.55, 1) var(--retraso, 0s) 1 forwards;
+}
+
+@keyframes caer {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--giro, 0deg)); }
+  10% { opacity: 0.9; }
+  50% { transform: translate3d(var(--deriva, 30px), 52vh, 0) rotate(calc(var(--giro, 0deg) + 160deg)); }
+  85% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(calc(var(--deriva, 30px) * -0.6), 108vh, 0) rotate(calc(var(--giro, 0deg) + 320deg)); }
+}
+
+/* ── aparición de secciones al desplazarse ──────────────────────── */
+
+.raiz[data-js] [data-revelar] {
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.raiz[data-js] [data-revelar]:not([data-visible]) {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.raiz[data-js] [data-revelar="izquierda"]:not([data-visible]) { transform: translateX(-26px); }
+.raiz[data-js] [data-revelar="derecha"]:not([data-visible]) { transform: translateX(26px); }
+.raiz[data-js] [data-revelar="escala"]:not([data-visible]) { transform: scale(0.94); }
+
+/* ── visor de fotos a pantalla completa ─────────────────────────── */
+
+.visor {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(36, 30, 27, 0.94);
+  color: #fbf7f0;
+}
+
+.visor::backdrop { background: rgba(36, 30, 27, 0.6); }
+
+.visorInterior {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  touch-action: pan-y;
+}
+
+.visorBarra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--eu-texto);
+  font-size: 0.85rem;
+}
+
+.visorFoto {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 1rem 0;
+}
+
+.visorFoto > * {
+  width: min(100%, 60rem);
+  height: 100%;
+}
+
+.visorPie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--eu-texto);
+  font-size: 0.9rem;
+}
+
+.visorBoton {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 247, 240, 0.45);
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.visorBoton:focus-visible { outline: 3px solid #fbf7f0; outline-offset: 2px; }
+
+/* ── fotografía ─────────────────────────────────────────────────── */
+
+.foto {
+  position: relative;
+  overflow: hidden;
+  background: var(--eu-foto-base, #e9dccb);
+  isolation: isolate;
+}
+
+.fotoLuz {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 35% at 30% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(35% 30% at 72% 62%, var(--eu-foto-a, rgba(230, 198, 198, 0.9)), transparent 72%),
+    radial-gradient(45% 40% at 20% 80%, var(--eu-foto-b, rgba(166, 179, 154, 0.75)), transparent 70%),
+    radial-gradient(30% 25% at 85% 18%, rgba(197, 164, 123, 0.6), transparent 70%);
+  filter: blur(6px);
+}
+
+.fotoImagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  user-select: none;
+}
+
+.fotoCargada { opacity: 1; }
+
+/* Visor: la foto entera, sin recortar y sin fondo de color */
+.fotoCompleta { object-fit: contain; }
+.foto:has(> .fotoCompleta) { background: transparent; }
+.foto:has(> .fotoCompleta.fotoCargada) > .fotoLuz { opacity: 0; transition: opacity 0.3s; }
+
+.visorCredito {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fotoImagen { transition: none; }
+}
+
+/* ── accesibilidad ───────────────────────────────────────────────── */
+
+.soloLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sobre, .lacreHalo, .sonando .ecualizador span { animation: none; }
+  .raiz[data-js] [data-revelar]:not([data-visible]) { opacity: 1; transform: none; }
+  .petalos { display: none; }
+}
+
+.reducido .sobre, .reducido .lacreHalo, .reducido.sonando .ecualizador span, .reducido .sonando .ecualizador span { animation: none; }
+.reducido[data-js] [data-revelar]:not([data-visible]) { opacity: 1; transform: none; }
+.reducido .petalos { display: none; }
+
+/* ══ V0.1 · apertura más natural, lacre interactivo, luz cálida y música ══ */
+
+/* Cuerpo del lacre: se inclina hacia el puntero; se hunde al pulsar; el brillo sigue al dedo */
+.lacreCuerpo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 0.18s ease-out, scale 0.12s ease-out;
+  transform-style: preserve-3d;
+}
+
+.lacre:has(.lacreBoton:hover) .lacreCuerpo:not([style*="transform"]) { transform: translateY(-2px); }
+.lacre:has(.lacreBoton:active) .lacreCuerpo { scale: 0.93; }
+
+.lacreBrillo {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--brillo-x, 34%) var(--brillo-y, 28%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 42%);
+  mix-blend-mode: screen;
+}
+
+.grieta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Luz cálida que sale del interior del sobre al abrir la solapa */
+.resplandor {
+  position: absolute;
+  left: 50%;
+  top: -34%;
+  z-index: 3; /* sobre la tarjeta y bajo el bolsillo: la luz sale de la boca del sobre */
+  width: 130%;
+  aspect-ratio: 1.3;
+  opacity: 0;
+  transform: translate(-50%, 0) scale(0.45);
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 253, 244, 1), rgba(255, 236, 190, 0.8) 30%, rgba(255, 214, 150, 0.4) 58%, rgba(250, 200, 130, 0) 80%);
+  filter: blur(6px);
+  will-change: transform, opacity;
+}
+
+/* Calidez ambiental en toda la escena */
+.calidez {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--luz-x, 50%) var(--luz-y, 38%), rgba(255, 226, 170, 0.55), rgba(255, 222, 165, 0.25) 50%, rgba(255, 222, 165, 0.08) 85%);
+  will-change: opacity;
+}
+
+/* Penumbra breve antes del destello: los bordes se oscurecen un poco para que la luz deslumbre */
+.penumbra {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--luz-x, 50%) var(--luz-y, 40%), rgba(60, 40, 25, 0) 0, rgba(60, 40, 25, 0.1) 28%, rgba(45, 30, 20, 0.36) 90%);
+  will-change: opacity;
+}
+
+/* Destello dorado: halo que nace en la boca del sobre y cubre casi toda la pantalla.
+   Se pinta una vez (opacidad 0,001) y solo se animan opacidad y escala. */
+.fulgor {
+  position: absolute;
+  inset: 0;
+  opacity: 0.001;
+  pointer-events: none;
+  transform-origin: var(--luz-x, 50%) var(--luz-y, 40%);
+  background: radial-gradient(
+    circle at var(--luz-x, 50%) var(--luz-y, 40%),
+    rgba(255, 253, 244, 1) 0,
+    rgba(255, 242, 205, 0.96) 9%,
+    rgba(255, 224, 160, 0.8) 24%,
+    rgba(250, 205, 130, 0.5) 42%,
+    rgba(245, 190, 120, 0.22) 64%,
+    rgba(245, 190, 120, 0) 88%
+  );
+  will-change: transform, opacity;
+}
+
+/* Rayos de luz muy suaves que salen del sobre y giran apenas unos grados */
+.rayos {
+  position: absolute;
+  left: var(--luz-x, 50%);
+  top: var(--luz-y, 40%);
+  width: 220vmax;
+  height: 220vmax;
+  opacity: 0.001;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 236, 190, 0) 0deg,
+    rgba(255, 236, 190, 0.5) 3deg,
+    rgba(255, 236, 190, 0) 7deg,
+    rgba(255, 236, 190, 0) 11deg,
+    rgba(255, 244, 215, 0.32) 13.5deg,
+    rgba(255, 236, 190, 0) 17deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.55) 14%, rgba(0, 0, 0, 0) 38%);
+  mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.55) 14%, rgba(0, 0, 0, 0) 38%);
+  will-change: transform, opacity;
+}
+
+.reducido .rayos { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rayos { display: none; }
+}
+
+/* Motas de luz: suben desde la boca del sobre una sola vez */
+.chispas {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.chispa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--t, 4px);
+  height: var(--t, 4px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffaf0 0%, #ffe3a8 55%, rgba(255, 214, 150, 0) 100%);
+  box-shadow: 0 0 6px 2px rgba(255, 220, 160, 0.75);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.chispasActivas .chispa {
+  animation: ascender var(--dur, 2.4s) cubic-bezier(0.2, 0.6, 0.3, 1) var(--ret, 0s) 1 forwards;
+}
+
+@keyframes ascender {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  18% { opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(var(--x, 0), var(--y, -150px)) scale(1); }
+}
+
+/* Brillo que recorre la tarjeta al salir volando; el velo .destello acompaña al destello dorado */
+.vuelo::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgba(255, 250, 235, 0) 38%, rgba(255, 238, 200, 0.75) 50%, rgba(255, 250, 235, 0) 62%);
+  transform: translateX(-120%);
+}
+
+.brilla::after { animation: barrido 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.05s forwards; }
+
+@keyframes barrido { to { transform: translateX(120%); } }
+
+.destello {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--luz-x, 50%) var(--luz-y, 40%),
+    rgba(255, 255, 250, 0.98) 0,
+    rgba(255, 247, 222, 0.9) 8%,
+    rgba(255, 228, 168, 0.6) 24%,
+    rgba(250, 206, 136, 0.26) 46%,
+    rgba(250, 206, 136, 0) 72%
+  );
+  will-change: opacity;
+}
+
+/* «Entrar sin música»: visible, discreta, sin ventanas */
+.opcionMusica {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: -0.6rem;
+}
+
+.opcionMusicaBoton {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(80, 69, 63, 0.3);
+  background: rgba(251, 247, 240, 0.7);
+  color: var(--eu-tinta);
+  font-family: var(--eu-texto);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcionMusicaBoton:focus-visible { outline: 3px solid var(--eu-tinta); outline-offset: 2px; }
+
+.opcionMusicaNota {
+  margin: 0;
+  font-family: var(--eu-texto);
+  font-size: 0.74rem;
+  color: var(--eu-tinta);
+  opacity: 0.85;
+  text-align: center;
+}
+
+.volumen {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  font-family: var(--eu-texto);
+  font-size: 0.85rem;
+  color: var(--eu-tinta);
+}
+
+.volumen input { accent-color: var(--eu-tinta); width: 7.5rem; }
+
+.pulso { animation: pulso 1.6s ease-in-out infinite; }
+
+@keyframes pulso {
+  0%, 100% { box-shadow: 0 6px 16px rgba(80, 69, 63, 0.14), 0 0 0 0 rgba(197, 164, 123, 0.5); }
+  50% { box-shadow: 0 6px 16px rgba(80, 69, 63, 0.14), 0 0 0 8px rgba(197, 164, 123, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lacreCuerpo { transition: none; }
+  .chispasActivas .chispa, .brilla::after, .pulso { animation: none; }
+}
+.reducido .chispasActivas .chispa, .reducido .brilla::after, .reducido .pulso { animation: none; }
+
+/* ── panel «Apartados» (vista previa del editor; no forma parte de la invitación) ── */
+
+.panelApartados {
+  width: min(26rem, calc(100vw - 1.5rem));
+  max-height: min(42rem, calc(100dvh - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fbf9f5;
+  color: #3f3732;
+  box-shadow: 0 30px 80px rgba(40, 30, 25, 0.35);
+  font-family: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+.panelApartados::backdrop { background: rgba(40, 30, 25, 0.45); }
+
+.panelCabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem 0.5rem 1.2rem;
+  background: #fbf9f5;
+}
+
+.panelTitulo { margin: 0; font-size: 1.05rem; font-weight: 800; }
+
+.panelCerrar {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.panelCerrar:focus-visible, .panelFlechas button:focus-visible, .panelBoton:focus-visible { outline: 3px solid #3f3732; outline-offset: 2px; }
+
+.panelNota { margin: 0 1.2rem 0.6rem; font-size: 0.82rem; line-height: 1.45; color: #5e534c; }
+
+.panelLista { list-style: none; margin: 0; padding: 0 0.6rem; }
+
+.panelFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.6rem;
+  border-radius: 10px;
+}
+
+.panelFila:nth-child(odd) { background: rgba(80, 69, 63, 0.04); }
+.panelInactiva .panelEtiqueta { color: #8a7f78; text-decoration: line-through; }
+
+.panelEtiqueta { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.panelEtiqueta input { width: 1.15rem; height: 1.15rem; accent-color: #6f7f63; }
+
+.panelFlechas { display: flex; gap: 0.25rem; }
+
+.panelFlechas button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(80, 69, 63, 0.2);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+.panelFlechas button:disabled { opacity: 0.35; cursor: default; }
+
+.panelPie {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem 1rem;
+  background: #fbf9f5;
+  border-top: 1px solid rgba(80, 69, 63, 0.1);
+}
+
+.panelBoton {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid rgba(80, 69, 63, 0.3);
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panelBotonPrincipal { background: #3f3732; border-color: #3f3732; color: #fbf9f5; }

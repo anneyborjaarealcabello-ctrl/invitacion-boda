@@ -1,0 +1,50 @@
+/* Colección «Retablo» · formulario de confirmación, como una tarjeta de respuesta de papelería nupcial. */
+.tarjeta.tarjeta { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.cabecera.cabecera :is(h2, h3) { font-family: "Corinthia", "Great Vibes", cursive; font-weight: 400; font-size: clamp(2.4rem, 6vw, 3rem); color: #3f5f9e; }
+.etiqueta.etiqueta, .bloqueTitulo.bloqueTitulo { font: 400 0.6rem "Tenor Sans", system-ui, sans-serif; letter-spacing: 0.26em; text-transform: uppercase; color: #a8884f; }
+.personaNombre.personaNombre { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 1.35rem; color: #3f5f9e; }
+.persona.persona { border-radius: 0; border-color: rgba(168, 136, 79, 0.3); }
+.opcion.opcion span { border-radius: 999px; border-color: rgba(90, 126, 192, 0.45); background: rgba(255, 253, 248, 0.8); font: 400 0.62rem "Tenor Sans", system-ui, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: #3f5f9e; }
+.opcion.opcion input:checked + span { background: linear-gradient(180deg, #6d8fcb, #4f72b6); border-color: #4f72b6; color: #fffdf8; }
+.opcion.opcion input:focus-visible + span { outline-color: #4f72b6; }
+.campo.campo :is(input, textarea, select) { border: 0; border-bottom: 1px solid rgba(168, 136, 79, 0.5); border-radius: 0; background: transparent; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.15rem; }
+.campo.campo :is(input, textarea, select):focus { outline: 0; border-bottom-color: #4f72b6; }
+.enviar.enviar { border-radius: 999px; background: linear-gradient(180deg, #6d8fcb, #4f72b6); border: 0; color: #fffdf8; font: 400 0.66rem "Tenor Sans", system-ui, sans-serif; letter-spacing: 0.26em; text-transform: uppercase; box-shadow: 0 10px 24px -14px rgba(63, 102, 179, 0.8); }
+.botonLinea.botonLinea { border-radius: 999px; color: #3f5f9e; border-color: rgba(90, 126, 192, 0.45); }
+.prueba.prueba { color: #7f9bcd; font-family: "Tenor Sans", system-ui, sans-serif; font-weight: 400; }
+.detalles.detalles summary { color: #5a7ec0; }
+.anadirBoton.anadirBoton { border-color: rgba(90, 126, 192, 0.45); color: #3f5f9e; }
+.anadirBoton.anadirBoton:hover { background: rgba(225, 234, 246, 0.6); }
+
+/* ── cada invitado, por separado: nombre en letra fina, pregunta y, si viene, su menú ── */
+.tarjeta.tarjeta { background: transparent; border: 0; box-shadow: none; padding-inline: 0; gap: 1.8rem; }
+.tarjeta.tarjeta::before { content: none; }
+.grupo.grupo { font-family: var(--manuscrita, "Corinthia", cursive); font-size: clamp(2.2rem, 7vw, 2.9rem); color: #3f5f9e; }
+.personas.personas { gap: 0; }
+.persona.persona { border: 0; padding: 2.2rem 0 0.4rem; gap: 1rem; justify-items: center; text-align: center; position: relative; }
+.persona.persona:last-child { border: 0; }
+/* entre un invitado y el siguiente, una ramita azul en lugar de una raya */
+.persona.persona + .persona::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 7rem;
+  height: 1rem;
+  translate: -50% 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 16'%3E%3Cpath d='M4 8H46M66 8H108' stroke='%237f9bcd' stroke-width='.8'/%3E%3Cg fill='%237f9bcd'%3E%3Cpath d='M56 8C52 4 50 3 47 4C49 7 52 8 56 8Z'/%3E%3Cpath d='M56 8C60 4 62 3 65 4C63 7 60 8 56 8Z'/%3E%3Ccircle cx='56' cy='8' r='1.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.personaNombre.personaNombre { flex-direction: column; align-items: center; gap: 0.2rem; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(1.6rem, 5vw, 2rem); color: #2f4a78; }
+.personaNombre.personaNombre small { color: #7f9bcd; font-style: normal; }
+.eleccion.eleccion { justify-content: center; }
+.eleccion.eleccion legend { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 0 auto 0.7rem; padding: 0; font: italic 400 1.05rem "Cormorant Garamond", Georgia, serif; color: #6b7c93; }
+.detalles.detalles { width: 100%; justify-items: center; padding-top: 0.4rem; }
+.menus.menus { justify-content: center; }
+.menus.menus legend { text-align: center; color: #7f9bcd; }
+.detalles.detalles .campos { width: 100%; text-align: left; }
+.campo.campo > span { color: #7f9bcd; }
+/* añadir acompañante o niño: sin marco, solo el icono y el texto */
+.anadir.anadir { justify-content: center; grid-template-columns: repeat(auto-fit, minmax(13rem, max-content)); }
+.anadirBoton.anadirBoton { border: 0; background: transparent; padding: 0.4rem 0.6rem; }
+.anadirBoton.anadirBoton:hover { background: transparent; }
+.anadirBoton.anadirBoton:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(90, 126, 192, 0.5); }

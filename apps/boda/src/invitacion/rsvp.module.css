@@ -1,0 +1,250 @@
+/* Tarjeta de respuesta: como la cartulina que se incluía en el sobre, no un formulario de oficina */
+
+.tarjeta {
+  width: min(620px, 100%);
+  margin: 0 auto;
+  padding: clamp(1.6rem, 5vw, 2.6rem) clamp(1.2rem, 5vw, 2.6rem);
+  background: #fbf8f2;
+  border: 1px solid rgba(43, 38, 35, 0.12);
+  box-shadow: 0 1px 1px rgba(60, 40, 20, 0.06), 0 24px 48px -32px rgba(60, 40, 20, 0.35);
+  color: #2b2623;
+  display: grid;
+  gap: 1.4rem;
+  position: relative;
+}
+
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid rgba(107, 31, 43, 0.14);
+  pointer-events: none;
+}
+
+.cabecera { text-align: center; display: grid; gap: 0.35rem; }
+
+.etiqueta {
+  margin: 0;
+  font: 600 0.68rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #6b6058;
+}
+
+.grupo {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+  line-height: 1.15;
+}
+
+.texto {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #4a423b;
+  text-align: center;
+}
+
+.personas { display: grid; }
+
+.persona {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid rgba(43, 38, 35, 0.12);
+}
+
+.persona:last-child { border-bottom: 1px solid rgba(43, 38, 35, 0.12); }
+
+.personaNombre {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.personaNombre small {
+  font: 600 0.62rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b6058;
+}
+
+.eleccion { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.eleccion legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.opcion { position: relative; }
+.opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+
+.opcion span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 1.1rem;
+  border: 1px solid rgba(43, 38, 35, 0.3);
+  border-radius: 999px;
+  font: 600 0.74rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4a423b;
+  background: transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.opcion input:checked + span { background: #2b2623; border-color: #2b2623; color: #fbf8f2; }
+.opcion input:focus-visible + span { outline: 2px solid #6b1f2b; outline-offset: 2px; }
+
+.detalles { display: grid; gap: 0.8rem; animation: aparecerDetalles 0.45s ease both; }
+@keyframes aparecerDetalles { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .detalles { animation: none; } }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.menus { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.menus legend {
+  width: 100%;
+  margin-bottom: 0.45rem;
+  padding: 0;
+  font: 600 0.62rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b6058;
+}
+
+.detalles summary {
+  cursor: pointer;
+  width: fit-content;
+  font: 600 0.7rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b1f2b;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.9rem 1.2rem; margin-top: 0.4rem; }
+
+.campo { display: grid; gap: 0.25rem; }
+
+.campo > span {
+  font: 600 0.62rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b6058;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.35rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid rgba(43, 38, 35, 0.35);
+  border-radius: 0;
+  background: transparent;
+  color: #2b2623;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+}
+
+.campo textarea { min-height: 84px; resize: vertical; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-bottom-color: #6b1f2b; box-shadow: 0 1px 0 #6b1f2b; }
+
+.bloque { display: grid; gap: 0.8rem; }
+
+.bloqueTitulo {
+  margin: 0;
+  font: 600 0.68rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #6b6058;
+}
+
+.anadir { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+.anadirBoton {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed rgba(43, 38, 35, 0.3);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.7);
+  color: #2b2623;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+.anadirBoton:hover { transform: translateY(-1px); background: #fffdf8; border-style: solid; }
+.anadirBoton:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.anadirIcono { width: 2.8rem; height: 2.8rem; flex: none; }
+.anadirTexto { display: grid; gap: 0.15rem; }
+.anadirTexto strong { font: 500 1.1rem "Cormorant Garamond", Georgia, serif; }
+.anadirTexto small { font: 400 0.78rem "Nunito Sans", system-ui, sans-serif; opacity: 0.7; }
+
+.botonLinea,
+.botonTexto {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid rgba(43, 38, 35, 0.35);
+  border-radius: 999px;
+  background: none;
+  color: #2b2623;
+  font: 600 0.7rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.botonTexto { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; padding: 0 0.3rem; }
+
+.enviar {
+  justify-self: center;
+  min-height: 48px;
+  padding: 0 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: #2b2623;
+  color: #fbf8f2;
+  font: 700 0.76rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.enviar:disabled { opacity: 0.6; }
+
+.consentimiento { display: flex; gap: 0.7rem; align-items: flex-start; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.05rem; line-height: 1.45; }
+.consentimiento input { margin-top: 0.35rem; width: 20px; height: 20px; flex: none; }
+.consentimiento a { color: #6b1f2b; }
+
+.error {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 2px solid #6b1f2b;
+  background: rgba(107, 31, 43, 0.06);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.1rem;
+  color: #5a1f2a;
+}
+
+.prueba {
+  margin: 0;
+  text-align: center;
+  font: 600 0.64rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b1f2b;
+}
+
+.resumen dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.1rem; }
+.resumen dt { color: #6b6058; }
+.resumen dd { margin: 0; }
+.resumen:focus { outline: none; }
+
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

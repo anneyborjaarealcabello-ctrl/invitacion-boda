@@ -1,0 +1,167 @@
+/*
+ * Colección «Retablo» · base del interior (solo con la tarjeta E; las demás plantillas no cambian).
+ * Un libro de vuestra historia ilustrado en acuarela: papel de algodón marfil y porcelana,
+ * titulares finos con detalles manuscritos en dorado envejecido, filetes y ornamentos medidos.
+ */
+
+.raiz.raiz,
+.interior.interior {
+  --marfil: #f8f3ea;
+  --marfil-calido: #f3ebdd;
+  --porcelana-claro: #edf2f8;
+  --polvo: #c9d8ea;
+  --porcelana: #5f86bd;
+  --indigo: #233f68;
+  --oro: #a8884f;
+  --oro-claro: #d2b98a;
+  --papel-textura: url("/retablo/adornos/papel.webp");
+  --papel-marfil: var(--papel-textura), var(--marfil);
+  --algodon: var(--marfil);
+  --papel: #fffdf8;
+  --lino: var(--marfil-calido);
+  --tinta: #26324a;
+  --suave: #66708a;
+  --burdeos: var(--porcelana);
+  --filete: rgba(168, 136, 79, 0.32);
+  --niebla-fondo: var(--porcelana-claro);
+  --acuarela-fondo: var(--porcelana-claro);
+  --titulo-color: var(--indigo);
+  --azul-detalle: var(--porcelana);
+  --oro-1: var(--oro);
+  --oro-2: var(--oro-claro);
+  --oro-3: #efe3cb;
+  --oro-texto: var(--oro);
+  --tinta-novios: var(--indigo);
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Tenor Sans", "Nunito Sans", system-ui, sans-serif;
+  --manuscrita: "Corinthia", "Great Vibes", cursive;
+  font-synthesis: none;
+}
+.raiz.raiz { background: var(--papel-marfil); }
+
+/* ── apartados sobre papel: marfil, marfil cálido o porcelana, nunca bloques planos ── */
+.apartado.apartado {
+  --fondo-tono: var(--marfil);
+  background: var(--papel-textura), var(--fondo-tono);
+  padding: clamp(6rem, 13vw, 9.5rem) clamp(1.4rem, 6vw, 4rem);
+}
+.apartado.apartado::before { content: none; }
+.apartado.apartado[data-tono] { background: var(--papel-textura), var(--fondo-tono); }
+.apartado.apartado[data-tono="lino"] { --fondo-tono: var(--marfil-calido); }
+.apartado.apartado:is([data-tono="niebla"], [data-tono="acuarela"]) {
+  --fondo-tono: var(--porcelana-claro);
+  background: var(--papel-textura), radial-gradient(90% 60% at 50% 0%, #f6f8fb, transparent 70%), var(--porcelana-claro);
+}
+.apartado.apartado:is([data-seccion="rsvp"], [data-seccion="calendario"], [data-seccion="ceremonia"], [data-seccion="banquete"], [data-seccion="cuenta"]) { --fondo-tono: var(--marfil); background: var(--papel-textura), var(--marfil); }
+.apartado.apartado[data-seccion="programa"] { background: var(--papel-textura), radial-gradient(90% 60% at 50% 0%, #f6f8fb, transparent 70%), var(--porcelana-claro); }
+/* entre dos papeles, un filete fino de oro, como el pliegue de un libro */
+.apartado.apartado + .apartado.apartado { box-shadow: inset 0 1px 0 rgba(168, 136, 79, 0.18); }
+
+/* ── cabecera: número en oro, el «antes» manuscrito, titular fino y un filete con rombo ── */
+.cabeceraApartado.cabeceraApartado { max-width: 60rem; margin: 0 auto clamp(3rem, 7vw, 4.6rem); text-align: center; }
+.cabeceraApartado.cabeceraApartado::after {
+  content: "";
+  display: block;
+  width: 8rem;
+  height: 9px;
+  margin: 1.6rem auto 0;
+  background:
+    linear-gradient(var(--oro), var(--oro)) left center / calc(50% - 9px) 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) right center / calc(50% - 9px) 1px no-repeat,
+    conic-gradient(from 45deg at 50% 50%, var(--oro) 0 25%, transparent 0 50%, var(--oro) 0 75%, transparent 0) center / 7px 7px no-repeat;
+  opacity: 0.85;
+}
+.iconoApartado.iconoApartado { display: none; }
+.numero.numero { justify-content: center; flex-direction: column; align-items: center; gap: 0.2rem; margin: 0 0 0.9rem; color: var(--oro); }
+.numeroRomano.numeroRomano { font: 400 0.66rem var(--sans); letter-spacing: 0.34em; color: var(--oro); }
+.numeroRomano.numeroRomano::before, .numeroRomano.numeroRomano::after { content: none; }
+.antes.antes { font-family: var(--manuscrita); font-size: clamp(1.7rem, 3.4vw, 2.2rem); letter-spacing: 0; text-transform: none; color: var(--porcelana); }
+.tituloApartado.tituloApartado {
+  margin: 0 auto;
+  max-width: 18ch;
+  font-family: var(--serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: clamp(2.5rem, 6vw, 4.2rem);
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+  color: var(--indigo);
+}
+
+/*
+ * Apartados prácticos (cómo llegar, regalos, alojamiento, transporte, preguntas): en pantallas
+ * anchas, a dos columnas asimétricas, como la página de un cuaderno: titular a la izquierda,
+ * contenido a la derecha.
+ */
+@media (min-width: 900px) {
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: clamp(3rem, 7vw, 6rem);
+    align-items: start;
+    padding-inline: max(4rem, calc((100% - 72rem) / 2));
+  }
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) > * { grid-column: 2; }
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) > .cabeceraApartado {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: 6rem;
+    margin: 0;
+    text-align: left;
+  }
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) .cabeceraApartado::after { margin-left: 0; }
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) .numero { align-items: flex-start; }
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) .tituloApartado { margin: 0; }
+  .apartado.apartado:is([data-seccion="mapas"], [data-seccion="regalos"], [data-seccion="alojamiento"], [data-seccion="transporte"], [data-seccion="preguntas"]) :is(.columna, .centro, .enlaces) { margin-left: 0; text-align: left; justify-content: flex-start; }
+}
+
+/* ── textos ── */
+.entradilla.entradilla { font-weight: 400; font-size: clamp(1.25rem, 3.2vw, 1.5rem); line-height: 1.55; color: #2f3d58; }
+.texto.texto { font-size: 1.15rem; line-height: 1.7; color: #46536b; }
+.etiqueta.etiqueta, .datos.datos dt { font: 400 0.62rem var(--sans); letter-spacing: 0.28em; color: var(--oro); }
+.columna.columna { max-width: 38rem; }
+
+/* ── botones: finos, con filete de oro, y el principal en índigo ── */
+.botonPrincipal.botonPrincipal,
+.botonLinea.botonLinea,
+.botonTexto.botonTexto { border-radius: 2px; font: 400 0.64rem var(--sans); letter-spacing: 0.26em; text-transform: uppercase; }
+.botonPrincipal.botonPrincipal { background: var(--indigo); border: 1px solid var(--indigo); color: #fbf7ef; box-shadow: 0 0 0 3px var(--marfil), 0 0 0 4px rgba(168, 136, 79, 0.55); padding-inline: 1.7rem; }
+.botonPrincipal.botonPrincipal:hover { background: #1a3154; }
+.botonLinea.botonLinea { border: 1px solid rgba(168, 136, 79, 0.6); color: var(--indigo); background: rgba(255, 253, 248, 0.6); }
+.botonLinea.botonLinea:hover { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+/* ── despedida: papel marfil, la pareja andina y vuestras firmas ── */
+.despedida.despedida { background: var(--papel-textura), var(--marfil) !important; padding-top: clamp(5rem, 12vw, 8rem); }
+.firmaGrande.firmaGrande { font-family: var(--fuente-titulos, var(--serif)); font-style: var(--titulo-estilo, normal); font-weight: 400; color: var(--indigo); }
+
+/* ── movimiento: las ilustraciones se pintan de izquierda a derecha ── */
+.raiz.raiz[data-js] [data-revelar="pintura"] { transition: opacity 1.4s ease, clip-path 2.2s cubic-bezier(0.45, 0, 0.2, 1), filter 1.6s ease; transition-delay: calc(var(--n, 0) * 110ms + 200ms); }
+.raiz.raiz[data-js] [data-revelar="pintura"]:not([data-visible]) { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(3px); transform: none; }
+.raiz.raiz[data-js] [data-revelar="pintura"][data-visible] { clip-path: inset(-10% -10% -10% -10%); }
+@media (prefers-reduced-motion: reduce) {
+  .raiz.raiz[data-js] [data-revelar="pintura"] { transition: opacity 0.4s ease; clip-path: none !important; filter: none !important; }
+}
+
+/*
+ * Ajuste estético (22/12/2026, a petición de los novios): SOLO fondo y familia tipográfica.
+ * - Fondo: un único marfil cálido con textura de papel y, muy suaves, las mismas ramitas azules
+ *   del retablo (versiones al 30 % en /retablo/adornos/fondo-*.webp), alternando esquina.
+ * - Títulos: caligrafía delicada (Great Vibes); los textos siguen en Cormorant Garamond.
+ * No cambia tamaños, márgenes ni estructura.
+ */
+.raiz.raiz { background: var(--papel-textura), #f8f3ea; }
+.apartado.apartado.apartado[data-seccion] {
+  background:
+    url("/retablo/adornos/fondo-esquina.webp") right -1.2rem top 1.2rem / clamp(5.5rem, 14vw, 9rem) auto no-repeat,
+    url("/retablo/adornos/fondo-ramito.webp") left -1rem bottom 1rem / clamp(4.5rem, 11vw, 7rem) auto no-repeat,
+    var(--papel-textura),
+    #f8f3ea;
+}
+.apartado.apartado.apartado[data-seccion]:nth-of-type(even) {
+  background:
+    url("/retablo/adornos/fondo-ramito.webp") left -1rem top 1.4rem / clamp(4.5rem, 11vw, 7rem) auto no-repeat,
+    var(--papel-textura),
+    #f8f3ea;
+}
+.tituloApartado.tituloApartado { font-family: "Great Vibes", var(--manuscrita); }

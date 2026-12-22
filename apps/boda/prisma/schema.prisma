@@ -1,0 +1,148 @@
+// Invitación de Borja y Anne · base de datos propia (independiente del producto comercial).
+// El cliente se genera dentro de la aplicación para no mezclarse con el de @inv/db.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("BODA_DATABASE_URL")
+}
+
+enum Estado {
+  BORRADOR
+  PUBLICADA
+}
+
+enum TipoArchivo {
+  FOTO
+  AUDIO
+}
+
+enum Autor {
+  INVITADO
+  NOVIOS
+}
+
+/// Una sola fila: todo el contenido editable de la invitación (diseño, textos, apartados, música…)
+model Invitacion {
+  id                     String    @id @default("boda")
+  contenido              Json
+  estado                 Estado    @default(BORRADOR)
+  confirmacionesAbiertas Boolean   @default(true)
+  publicadaEn            DateTime?
+  version                Int       @default(1)
+  actualizadaEn          DateTime  @updatedAt
+}
+
+/// Las personas que pueden entrar al editor (los novios)
+model Admin {
+  id       String   @id @default(cuid())
+  usuario  String   @unique
+  hash     String
+  creadoEn DateTime @default(now())
+  sesiones Sesion[]
+}
+
+model Sesion {
+  id       String   @id // huella SHA-256 del token de la cookie (el token no se guarda)
+  adminId  String
+  expira   DateTime
+  creadaEn DateTime @default(now())
+  admin    Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+/// Fotos y canción subidas por los novios
+model Archivo {
+  id             String      @id @default(cuid())
+  tipo           TipoArchivo
+  clave          String      @unique // nombre base en el almacenamiento
+  mime           String
+  bytes          Int
+  ancho          Int?
+  alto           Int?
+  nombreOriginal String
+  creadoEn       DateTime    @default(now())
+}
+
+/// Una familia o grupo de invitados, con su enlace personal
+model Grupo {
+  id            String     @id @default(cuid())
+  nombre        String
+  token         String     @unique // parte secreta del enlace (/i/<token>)
+  maxAdultos    Int        @default(0)
+  maxNinos      Int        @default(0)
+  telefono      String?
+  notas         String?
+  enviadoEn     DateTime?
+  creadoEn      DateTime   @default(now())
+  actualizadoEn DateTime   @updatedAt
+  personas      Persona[]
+  respuesta     Respuesta?
+  historial     Historial[]
+}
+
+model Persona {
+  id                 String            @id @default(cuid())
+  grupoId            String
+  nombre             String
+  nino               Boolean           @default(false)
+  orden              Int               @default(0)
+  anadidaPorInvitado Boolean           @default(false)
+  grupo              Grupo             @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  respuesta          RespuestaPersona?
+
+  @@index([grupoId])
+}
+
+/// La respuesta de un grupo (una por grupo: así no hay duplicados)
+model Respuesta {
+  id                  String             @id @default(cuid())
+  grupoId             String             @unique
+  autobusIdaPlazas    Int                @default(0)
+  paradaIda           String?
+  autobusVueltaPlazas Int                @default(0)
+  paradaVuelta        String?
+  comentariosEnc      String? // puede contener datos de salud: cifrado
+  cancion             String?
+  extra               Json? // preguntas personalizadas { id: valor }
+  consentimientoSalud Boolean            @default(false)
+  consentimientoEn    DateTime?
+  ediciones           Int                @default(1)
+  ipHash              String?
+  creadaEn            DateTime           @default(now())
+  actualizadaEn       DateTime           @updatedAt
+  grupo               Grupo              @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  personas            RespuestaPersona[]
+}
+
+model RespuestaPersona {
+  id              String    @id @default(cuid())
+  respuestaId     String
+  personaId       String    @unique
+  asiste          Boolean
+  menu            String?
+  alergiasEnc     String? // datos de salud (art. 9 RGPD): cifrados AES-256-GCM
+  intoleranciasEnc String?
+  necesidadesEnc  String?
+  respuesta       Respuesta @relation(fields: [respuestaId], references: [id], onDelete: Cascade)
+  persona         Persona   @relation(fields: [personaId], references: [id], onDelete: Cascade)
+
+  @@index([respuestaId])
+}
+
+/// Registro de cambios de cada grupo (quién y cuándo, sin datos de salud)
+model Historial {
+  id      String   @id @default(cuid())
+  grupoId String
+  autor   Autor
+  resumen String
+  fecha   DateTime @default(now())
+  grupo   Grupo    @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@index([grupoId])
+}

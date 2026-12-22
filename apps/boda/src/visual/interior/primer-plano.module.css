@@ -1,0 +1,286 @@
+/*
+ * «Primer plano»: el primer momento del interior tras la tarjeta (propuesta de dirección creativa,
+ * Momento 2). La foto de los novios a pantalla completa, con un avance de cámara lento y los nombres
+ * en la letra elegida. Y «Nuestra canción» de YouTube como una pieza más de la página, sin ventanas.
+ */
+
+.primerPlano {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  background: #1d1916;
+  color: #fbf7f0;
+}
+
+.foto {
+  position: absolute;
+  inset: 0;
+}
+
+.foto img {
+  transition: transform 7s cubic-bezier(0.2, 0.6, 0.2, 1) !important;
+  transform: scale(1);
+}
+
+.primerPlano:not([data-visible]) .foto img { transform: scale(1.09); }
+
+.velo {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(20, 14, 10, 0.18) 0%, rgba(20, 14, 10, 0) 30%, rgba(20, 14, 10, 0.1) 55%, rgba(20, 14, 10, 0.72) 100%);
+}
+
+.textos {
+  position: relative;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 0 1.5rem max(3.5rem, calc(env(safe-area-inset-bottom) + 2.5rem));
+  container-type: inline-size;
+  text-align: center;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.antes {
+  margin: 0;
+  font: 600 0.72rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+
+.nombres {
+  margin: 0;
+  font-weight: 400;
+  color: #fbf7f0;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.dato {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+  font-style: italic;
+  opacity: 0.92;
+}
+
+.lugar {
+  margin: 0;
+  font: 600 0.7rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* apariciones: primero la foto, después los nombres */
+.primerPlano .textos > * {
+  transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(0.5s + var(--n, 0) * 0.25s);
+}
+
+.primerPlano:not([data-visible]) .textos > * { opacity: 0; transform: translateY(14px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .foto img, .primerPlano .textos > * { transition: none !important; }
+  .primerPlano:not([data-visible]) .foto img { transform: none; }
+  .primerPlano:not([data-visible]) .textos > * { opacity: 1; transform: none; }
+}
+
+/* ── Nuestra canción (YouTube, reproductor oficial dentro de la página) ── */
+
+.cancion {
+  width: min(640px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.disco {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background:
+    radial-gradient(60% 80% at 50% 40%, rgba(255, 246, 232, 0.12), transparent 70%),
+    #2b2623;
+  color: #f4efe6;
+}
+
+.discoInterior { display: grid; gap: 0.8rem; justify-items: center; padding: 1rem; }
+
+.nota {
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 239, 230, 0.5);
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+}
+
+.tituloCancion {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  font-style: italic;
+}
+
+.escuchar {
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border: 1px solid rgba(244, 239, 230, 0.7);
+  border-radius: 999px;
+  background: none;
+  color: #f4efe6;
+  font: 600 0.75rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.escuchar:focus-visible { outline: 2px solid #f4efe6; outline-offset: 3px; }
+
+.marco {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 4px;
+  background: #1d1916;
+}
+
+.aviso {
+  margin: 0;
+  font: 400 0.82rem "Nunito Sans", system-ui, sans-serif;
+  color: #5c5248;
+}
+
+/* ── un lugar (ceremonia o celebración sola): el nombre del lugar es el protagonista ── */
+
+.lugarUnico {
+  width: min(640px, 100%);
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.lugarHora {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 9vw, 4.6rem);
+  line-height: 1;
+  color: #6b1f2b;
+}
+
+.lugarNombre {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 5.5vw, 2.8rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.lugarNombre::first-letter { text-transform: uppercase; }
+
+.lugarDireccion {
+  margin: 0;
+  font: 600 0.72rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #6b6058;
+}
+
+/* foto del lugar */
+.lugarFoto {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0 0 1rem;
+  overflow: hidden;
+}
+
+.lugarFotoAncha { aspect-ratio: 16 / 9; width: min(760px, 100vw - 2.5rem); margin-bottom: 1.6rem; }
+
+/* ── apartado pendiente (solo en la vista previa de los novios) ── */
+
+.pendiente {
+  width: min(560px, calc(100% - 2.5rem));
+  margin: 2.5rem auto;
+  padding: 1.1rem 1.4rem;
+  border: 1px dashed rgba(107, 31, 43, 0.4);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.45);
+  text-align: center;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+
+.pendienteEtiqueta {
+  margin: 0;
+  font: 600 0.6rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b1f2b;
+}
+
+.pendienteNombre { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; }
+
+.pendienteFalta { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.05rem; font-style: italic; color: #5c5248; }
+
+.pendienteEnlace {
+  margin-top: 0.4rem;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1rem;
+  border: 1px solid rgba(43, 38, 35, 0.35);
+  border-radius: 999px;
+  color: #2b2623;
+  font: 600 0.66rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* ── preguntas frecuentes (mismo lenguaje editorial: filetes finos, serif y aire) ── */
+
+.faq { width: min(680px, 100%); margin: 0 auto; }
+
+.faqPregunta { border-top: 1px solid rgba(43, 38, 35, 0.16); }
+.faqPregunta:last-child { border-bottom: 1px solid rgba(43, 38, 35, 0.16); }
+
+.faqPregunta summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.9rem 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.2rem, 3vw, 1.45rem);
+  cursor: pointer;
+}
+
+.faqPregunta summary::-webkit-details-marker { display: none; }
+.faqPregunta summary::after { content: "+"; font-size: 1.4rem; color: #6b1f2b; transition: transform 0.3s ease; }
+.faqPregunta[open] summary::after { transform: rotate(45deg); }
+.faqPregunta summary:focus-visible { outline: 2px solid #6b1f2b; outline-offset: 2px; }
+
+.faqPregunta p {
+  margin: 0 0 1rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: #4a423b;
+}

@@ -1,6 +1,7 @@
 node_modules/
 .pnpm-store/
 .next/
+.next-e2e/
 out/
 dist/
 coverage/
@@ -29,3 +30,8 @@ test-results/
 
 .DS_Store
 Thumbs.db
+
+# Invitación de Borja y Anne: archivos subidos en desarrollo y cliente de Prisma generado
+apps/boda/.datos/
+apps/boda/src/generated/
+apps/boda/tests/.muestras/

@@ -13,6 +13,8 @@ export interface DefaultTexts {
   greetingText: string;
   countdownTitle: string;
   countdownLabels: { days: string; hours: string; minutes: string; seconds: string };
+  /** Singular (1 día, 1 hora) cuando la pareja no ha personalizado la etiqueta */
+  countdownLabelsOne: { days: string; hours: string; minutes: string; seconds: string };
   ceremonyTitle: string;
   partyTitle: string;
   mapButton: string;
@@ -52,6 +54,7 @@ export const DEFAULT_TEXTS: Record<Lang, DefaultTexts> = {
     greetingText: "Después de mucho camino juntos, llega el día de decir _sí_. Nos haría muy felices que nos acompañen.",
     countdownTitle: "Falta muy poco",
     countdownLabels: { days: "días", hours: "horas", minutes: "min", seconds: "seg" },
+    countdownLabelsOne: { days: "día", hours: "hora", minutes: "min", seconds: "seg" },
     ceremonyTitle: "Ceremonia",
     partyTitle: "Celebración",
     mapButton: "Cómo llegar",
@@ -88,6 +91,7 @@ export const DEFAULT_TEXTS: Record<Lang, DefaultTexts> = {
     greetingText: "After a long road together, the day to say _yes_ is coming. It would mean the world to have you there.",
     countdownTitle: "Almost there",
     countdownLabels: { days: "days", hours: "hours", minutes: "min", seconds: "sec" },
+    countdownLabelsOne: { days: "day", hours: "hour", minutes: "min", seconds: "sec" },
     ceremonyTitle: "Ceremony",
     partyTitle: "Reception",
     mapButton: "Get directions",

@@ -1,0 +1,133 @@
+/* Experiencia del invitado: piezas propias alrededor del sobre 3D y del interior aprobados */
+
+/*
+ * Portada: la tarjeta como pieza protagonista. El fondo es el mismo papel de la tarjeta, más hondo,
+ * con luz de ventana desde arriba a la izquierda y una sombra que la asienta: como sobre una mesa.
+ */
+[data-tarjeta-portada].portada {
+  overflow: hidden;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(80% 60% at 28% 18%, rgba(255, 252, 246, 0.6), transparent 70%),
+    radial-gradient(55% 45% at 4% 96%, rgba(168, 194, 218, 0.22), transparent 70%),
+    radial-gradient(45% 40% at 98% 6%, rgba(168, 194, 218, 0.16), transparent 70%),
+    #ebdfcf;
+}
+
+/* tarjeta E (retablo): marfil luminoso con manchas de acuarela azul (el retablo ya no lleva pared) */
+[data-tarjeta-portada="E"].portada {
+  background:
+    radial-gradient(42% 34% at 12% 14%, rgba(150, 180, 220, 0.30), transparent 70%),
+    radial-gradient(36% 30% at 90% 22%, rgba(170, 196, 228, 0.26), transparent 72%),
+    radial-gradient(50% 36% at 84% 92%, rgba(150, 180, 220, 0.28), transparent 70%),
+    radial-gradient(40% 30% at 8% 86%, rgba(190, 210, 234, 0.30), transparent 72%),
+    radial-gradient(70% 55% at 50% 45%, rgba(255, 253, 248, 0.9), transparent 75%),
+    #f7f3ec;
+}
+
+/* grano del papel de fondo */
+[data-tarjeta-portada].portada::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .3 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* hueco de la tarjeta: tan grande como quepa, dejando aire para «Desliza». La tarjeta 3D viaja
+   hasta aquí; tiene su tamaño aunque la tarjeta de la página aún no esté puesta */
+.hueco {
+  position: relative;
+  z-index: 1;
+  width: min(90vw, calc((100svh - 8rem) / 1.414), 560px);
+  aspect-ratio: 1 / 1.414;
+  margin-bottom: 1.6rem;
+}
+
+/* relevo: la tarjeta de la página aparece encima de la 3D, en el mismo sitio, con un fundido */
+.hueco[data-relevo] { z-index: 55; animation: relevo 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both; }
+@keyframes relevo { from { opacity: 0; } to { opacity: 1; } }
+
+/* al bajar, la tarjeta se aleja despacio (más lenta que la página) y se desvanece: el interior sube por encima */
+@supports (animation-timeline: view()) {
+  .hueco:not([data-relevo]) { animation: alejarse linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; }
+  @keyframes alejarse { to { transform: translateY(22%) scale(0.92); opacity: 0.15; } }
+}
+
+/* ya en su sitio, la tarjeta respira: flota apenas y su sombra se mueve con ella */
+.flota { animation: flotar 9s ease-in-out 2.4s infinite; }
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-0.5%) rotate(-0.25deg); }
+}
+.hueco[data-relevo] .flota { animation: none; }
+
+.desliza {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  font: 600 0.62rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(43, 38, 35, 0.7);
+  opacity: 0;
+  animation: aparecer 1.2s ease 2.6s forwards;
+}
+.desliza::after { content: ""; width: 1px; height: 1.6rem; background: linear-gradient(currentColor, transparent); animation: bajar 2.2s ease-in-out 3s infinite; transform-origin: top; }
+@keyframes aparecer { to { opacity: 1; } }
+@keyframes bajar {
+  0% { transform: scaleY(0); opacity: 0; }
+  40% { transform: scaleY(1); opacity: 0.8; }
+  100% { transform: scaleY(1) translateY(8px); opacity: 0; }
+}
+
+/* la mesa del sobre se desvanece mientras la tarjeta viaja a la portada */
+.capaSeVa { animation: capaSeVa 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.55s forwards; }
+@keyframes capaSeVa { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flota, .desliza, .desliza::after, .capaSeVa, .hueco { animation: none !important; opacity: 1; }
+}
+
+.barraPrevia {
+  position: fixed;
+  z-index: 60;
+  left: 0.8rem;
+  top: max(0.8rem, env(safe-area-inset-top));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: rgba(250, 247, 242, 0.82);
+  color: #2b2623;
+  font: 600 0.64rem "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 4px 14px -8px rgba(40, 30, 20, 0.4);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* segunda etiqueta: textos de ejemplo (a la derecha de la primera; no tapa «Saltar») */
+.barraEjemplo { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.barraEjemplo[data-activo] { background: #2b2623; color: #f4efe6; }
+.barraEjemplo[data-oculta] { transform: translate(-50%, -120%); }
+
+.barraPrevia[data-oculta] { opacity: 0; transform: translateY(-120%); pointer-events: none; }
+.barraPrevia:focus-visible { outline: 2px solid #2b2623; outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .barraPreviaTexto { display: none; }
+}
+

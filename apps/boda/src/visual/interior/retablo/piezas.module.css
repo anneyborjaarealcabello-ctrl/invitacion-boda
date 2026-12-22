@@ -1,0 +1,170 @@
+/*
+ * Colección «Retablo» · piezas propias del interior (libro ilustrado en acuarela).
+ * Paleta: azul porcelana, azul empolvado, índigo, marfil y detalles en dorado envejecido.
+ */
+
+.soloLectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ilustracion, .adorno { display: block; height: auto; pointer-events: none; user-select: none; }
+
+/* ── foto dentro de la silueta del retablo, con filete de oro envejecido ── */
+.fotoRetablo {
+  --tejado: polygon(50% 0, 100% 17%, 100% 100%, 0 100%, 0 17%);
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  filter: drop-shadow(0 26px 30px rgba(35, 63, 104, 0.18));
+}
+.fotoRetablo::before,
+.fotoRetablo::after { content: ""; position: absolute; clip-path: var(--tejado); }
+.fotoRetablo::before { inset: 0; background: linear-gradient(160deg, #c9ab72, #9a7a44 55%, #bb9c62); }
+.fotoRetablo::after { inset: 2px; background: #fbf7ef; }
+.fotoRetabloInterior { position: absolute; inset: 9px; z-index: 1; overflow: hidden; clip-path: var(--tejado); }
+
+/* ── bienvenida: portadilla ── */
+.bienvenida {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(2.5rem, 7vw, 7rem);
+  min-height: 100svh;
+  padding: clamp(6rem, 12vw, 9rem) max(clamp(1.5rem, 6vw, 5rem), calc((100% - 72rem) / 2));
+  background: var(--papel-marfil);
+}
+.bienvenida:not([data-con-foto]) { grid-template-columns: 1fr; text-align: center; }
+.bienvenidaFoto { position: relative; width: min(100%, 26rem); justify-self: end; }
+.bienvenidaAbanico { position: absolute; z-index: 2; left: 50%; top: -9%; width: 46%; translate: -50% 0; }
+.bienvenidaEsquina { position: absolute; z-index: 2; left: -12%; bottom: -6%; width: 34%; }
+.bienvenidaRamito { position: absolute; z-index: 2; right: -14%; top: 34%; width: 26%; rotate: 18deg; }
+.bienvenidaTexto { max-width: 34rem; }
+.bienvenida:not([data-con-foto]) .bienvenidaTexto { justify-self: center; }
+.nombres {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3em;
+  font-family: var(--fuente-titulos, var(--serif));
+  font-style: var(--titulo-estilo, normal);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 8vw, 6.2rem);
+  line-height: 1;
+  color: var(--indigo);
+}
+.bienvenida:not([data-con-foto]) .nombres { justify-content: center; }
+.conector { font-family: "Corinthia", "Great Vibes", cursive; font-size: 0.9em; color: var(--oro); }
+.filete {
+  display: block;
+  width: 8rem;
+  height: 9px;
+  margin: 1.8rem 0 2.2rem;
+  background:
+    linear-gradient(var(--oro), var(--oro)) left center / calc(50% - 9px) 1px no-repeat,
+    linear-gradient(var(--oro), var(--oro)) right center / calc(50% - 9px) 1px no-repeat,
+    conic-gradient(from 45deg at 50% 50%, var(--oro) 0 25%, transparent 0 50%, var(--oro) 0 75%, transparent 0) center / 7px 7px no-repeat;
+}
+.bienvenida:not([data-con-foto]) .filete { margin-inline: auto; }
+.bienvenidaTitulo { margin: 0 0 1.2rem; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(1.9rem, 3.6vw, 2.6rem); color: var(--porcelana); }
+.susurro { margin: 0.1rem 0; font-family: var(--serif); font-size: clamp(1.15rem, 2vw, 1.32rem); line-height: 1.65; color: #3b4a63; }
+.firma { margin: 1.8rem 0 0; font-family: "Corinthia", "Great Vibes", cursive; font-size: clamp(2.2rem, 4vw, 2.8rem); color: var(--oro); }
+@media (max-width: 760px) {
+  .bienvenida { grid-template-columns: 1fr; text-align: center; padding-top: 7rem; }
+  .bienvenidaFoto { justify-self: center; width: min(78%, 20rem); }
+  .nombres { justify-content: center; }
+  .filete { margin-inline: auto; }
+}
+
+/* ── historia: álbum editorial ── */
+.album { list-style: none; margin: 0 auto; padding: 0; max-width: 68rem; display: grid; gap: clamp(1rem, 3vw, 2rem); }
+.pagina { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); }
+.pagina + .pagina { margin-top: clamp(-3.5rem, -5vw, -1rem); }
+.copia {
+  position: relative;
+  margin: 0;
+  padding: clamp(0.6rem, 1.4vw, 0.9rem) clamp(0.6rem, 1.4vw, 0.9rem) clamp(2rem, 4vw, 3rem);
+  background: #fffdf8;
+  box-shadow: 0 1px 1px rgba(35, 63, 104, 0.08), 0 30px 50px -32px rgba(35, 63, 104, 0.5);
+  rotate: var(--giro, 0deg);
+}
+.copiaFoto { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+.pagina[data-talla="apaisada"] .copiaFoto { aspect-ratio: 3 / 2; }
+/* cinta de papel translúcida, en azul empolvado */
+.cinta { position: absolute; top: -0.9rem; left: 50%; width: 6.5rem; height: 1.7rem; translate: -50% 0; rotate: -4deg; background: rgba(169, 193, 222, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.pagina:nth-child(even) .cinta { left: auto; right: -1.6rem; top: 1.4rem; rotate: 38deg; }
+
+.pagina[data-lado="izquierda"] .copia { grid-column: 1 / span 6; }
+.pagina[data-lado="izquierda"] .paginaTexto { grid-column: 8 / span 5; }
+.pagina[data-lado="derecha"] .copia { grid-column: 7 / span 6; grid-row: 1; }
+.pagina[data-lado="derecha"] .paginaTexto { grid-column: 1 / span 5; grid-row: 1; text-align: right; }
+.pagina[data-talla="media"] .copia { grid-column-end: span 5; }
+.pagina[data-lado="derecha"][data-talla="media"] .copia { grid-column: 8 / span 5; }
+.pagina[data-talla="apaisada"] .copia { grid-column-end: span 7; }
+.pagina[data-lado="derecha"][data-talla="apaisada"] .copia { grid-column: 6 / span 7; }
+.pagina[data-sin-foto] .paginaTexto { grid-column: 3 / span 8; text-align: center; }
+
+.anioManuscrito { margin: 0 0 -0.4rem; font-family: "Corinthia", "Great Vibes", cursive; font-size: clamp(3.4rem, 7vw, 5rem); line-height: 1; color: var(--oro); }
+.paginaTitulo { margin: 0 0 0.9rem; font-family: var(--serif); font-weight: 300; font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.08; color: var(--indigo); }
+.paginaParrafo { margin: 0; font-family: var(--serif); font-size: clamp(1.1rem, 1.8vw, 1.25rem); line-height: 1.7; color: #3b4a63; }
+@media (max-width: 760px) {
+  .pagina { grid-template-columns: 1fr; gap: 1.6rem; }
+  .pagina + .pagina { margin-top: 2.4rem; }
+  .pagina .copia, .pagina[data-lado] .copia, .pagina[data-lado][data-talla] .copia { grid-column: 1; grid-row: auto; width: 86%; justify-self: center; }
+  .pagina .paginaTexto, .pagina[data-lado] .paginaTexto { grid-column: 1; grid-row: auto; text-align: center; }
+}
+
+/* ── pequeños recuerdos: collage de copias, cada una a su aire ── */
+.collageTexto { max-width: 34rem; margin: 0 auto clamp(2.5rem, 6vw, 4rem); text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.25rem; line-height: 1.6; color: #3b4a63; }
+.collage { position: relative; max-width: 66rem; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(0.8rem, 2vw, 1.6rem); align-items: start; }
+.collageRamito { position: absolute; z-index: 3; width: clamp(4rem, 9vw, 6.5rem); right: -1.5rem; top: -3.2rem; rotate: 24deg; }
+.recuerdo { margin: 0; grid-column: span 2; }
+.recuerdo:nth-of-type(6n + 1) { grid-column: 1 / span 3; rotate: -2deg; }
+.recuerdo:nth-of-type(6n + 2) { grid-column: 4 / span 2; margin-top: 3.5rem; rotate: 2.4deg; }
+.recuerdo:nth-of-type(6n + 3) { grid-column: 6 / span 1; margin-top: 8rem; rotate: -3deg; }
+.recuerdo:nth-of-type(6n + 4) { grid-column: 1 / span 2; margin-top: -2.5rem; rotate: 1.6deg; }
+.recuerdo:nth-of-type(6n + 5) { grid-column: 3 / span 2; margin-top: 1.5rem; rotate: -1.4deg; }
+.recuerdo:nth-of-type(6n) { grid-column: 5 / span 2; margin-top: -1rem; rotate: 2.8deg; }
+.recuerdoBoton { position: relative; display: block; width: 100%; padding: clamp(0.45rem, 1vw, 0.7rem) clamp(0.45rem, 1vw, 0.7rem) clamp(1.6rem, 3vw, 2.4rem); border: 0; background: #fffdf8; cursor: zoom-in; box-shadow: 0 1px 1px rgba(35, 63, 104, 0.08), 0 24px 40px -26px rgba(35, 63, 104, 0.55); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.6s ease; }
+.recuerdoBoton:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 1px 1px rgba(35, 63, 104, 0.08), 0 34px 50px -26px rgba(35, 63, 104, 0.6); }
+.recuerdoBoton:focus-visible { outline: 2px solid var(--porcelana); outline-offset: 4px; }
+.recuerdoFoto { position: relative; display: block; aspect-ratio: var(--proporcion, 4 / 5); max-height: 34rem; overflow: hidden; }
+.recuerdoPie { position: absolute; left: 0; right: 0; bottom: 0.15rem; font-family: "Corinthia", "Great Vibes", cursive; font-size: clamp(1.3rem, 2.4vw, 1.7rem); line-height: 1.4; color: var(--indigo); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 0.6rem; }
+@media (max-width: 760px) {
+  .collage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recuerdo, .recuerdo[class] { grid-column: span 1 !important; margin-top: 0 !important; }
+  .recuerdo:nth-of-type(3n + 1) { grid-column: 1 / -1 !important; width: 82%; justify-self: center; }
+  .recuerdo:nth-of-type(even) { margin-top: 1.6rem !important; }
+}
+
+/* ── marco del retablo para la cuenta atrás ── */
+.marco {
+  position: relative;
+  width: min(100%, 46rem);
+  margin: clamp(3rem, 7vw, 4.5rem) auto 0;
+  padding: clamp(5.5rem, 13vw, 8rem) clamp(1.2rem, 5vw, 3.5rem) clamp(2.4rem, 6vw, 3.6rem);
+  isolation: isolate;
+}
+.marco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(50% 0, 100% 20%, 100% 100%, 0 100%, 0 20%);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(201, 216, 234, 0.55), transparent 60%),
+    var(--papel-textura),
+    linear-gradient(180deg, #f2f5f9, #fbf8f2);
+}
+.marcoLinea { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--oro); stroke-width: 1.2; }
+.marcoLinea path + path { stroke-width: 0.7; opacity: 0.8; }
+.marcoAbanico { position: absolute; left: 50%; top: 5%; width: clamp(7rem, 20vw, 10rem); translate: -50% 0; }
+.marcoEsquinaA, .marcoEsquinaB { position: absolute; bottom: -1.4rem; width: clamp(4.4rem, 11vw, 6rem); }
+.marcoEsquinaA { left: -1.6rem; }
+.marcoEsquinaB { right: -1.6rem; scale: -1 1; }
+.marcoContenido { position: relative; }
+
+/* ── sello de lacre y pareja ── */
+.sello { width: clamp(4.6rem, 12vw, 6rem); filter: drop-shadow(0 6px 8px rgba(20, 34, 58, 0.35)); }
+.pareja { width: clamp(13rem, 34vw, 18rem); margin: 0 auto 2rem; }
+
+/* ajuste estético (22/12/2026): el título de bienvenida, en la misma caligrafía que los demás títulos */
+.bienvenidaTitulo.bienvenidaTitulo { font-family: "Great Vibes", var(--manuscrita); font-style: normal; }

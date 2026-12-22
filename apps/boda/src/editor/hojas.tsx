@@ -437,7 +437,7 @@ export function HojaInformacion({ c, cambiar }: PropsHoja) {
         />
       </Bloque>
 
-      <Bloque titulo="Playlist" ayuda="Un enlace a vuestra lista (Spotify, Apple Music…) y una invitación a proponer canciones.">
+      <Bloque titulo="Playlist" ayuda="Un enlace a vuestra lista (Spotify, Apple Music…) y una invitación a proponer canciones. Si se muestra, el formulario de confirmación pide una canción y la veréis en «Respuestas».">
         <div className={s.campos}>
           <TextoLargo etiqueta="Texto" valor={c.playlist.texto} onCambio={(v) => parte(cambiar, "playlist")({ texto: v })} max={400} filas={2} />
           <Texto etiqueta="Enlace de la lista" tipo="url" valor={c.playlist.url} onCambio={(v) => parte(cambiar, "playlist")({ url: v })} max={500} placeholder="https://open.spotify.com/…" ancho />

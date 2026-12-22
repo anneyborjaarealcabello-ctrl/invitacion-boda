@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { enviarRespuestaAbiertaAccion, enviarRespuestaAccion } from "@/acciones/invitado";
-import { fechaLarga, type Contenido } from "@/contenido/modelo";
+import { fechaLarga, pideCancion, type Contenido } from "@/contenido/modelo";
 import { ABIERTO_MAX_ADULTOS, ABIERTO_MAX_NINOS, tieneDatosSalud, type GrupoInvitado, type PersonaRespuesta, type RespuestaEnviada } from "@/contenido/respuesta";
 import { useClases } from "@/visual/interior/tema";
 import sBase from "./rsvp.module.css";
@@ -92,7 +92,7 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
   const [error, setError] = useState<string | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(g.actualizada);
   const resumen = useRef<HTMLDivElement>(null);
-  const p = c.rsvp.preguntar;
+  const p = { ...c.rsvp.preguntar, cancion: pideCancion(c) };
   const asistentes = r.personas.filter((x, i) => x.asiste && elegido[i]).length;
   const paradas = c.transporte.paradas.filter((x) => x.nombre.trim());
   const quedanAdultos = g.maxAdultos - r.personas.filter((x) => !x.nino).length;
@@ -124,6 +124,21 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    // El autocompletado del móvil puede escribir en la casilla sin avisar a React: se lee lo que se ve.
+    const formulario = e.currentTarget as HTMLFormElement;
+    const visto = r.personas.map((x, i) => {
+      const campo = formulario.querySelector<HTMLInputElement>(`input[data-nombre="${i}"]`);
+      return campo && campo.value !== x.nombre ? { ...x, nombre: campo.value } : x;
+    });
+    if (visto.some((x, i) => x !== r.personas[i])) {
+      const actual = { ...r, personas: visto };
+      setR(actual);
+      return enviarDatos(actual);
+    }
+    return enviarDatos(r);
+  };
+
+  const enviarDatos = async (r: RespuestaEnviada) => {
     if (abierto && !r.personas[0]?.nombre.trim()) return setError("Escribe tu nombre.");
     if (r.personas.some((x) => !x.id && !x.nombre.trim())) return setError("Escribe el nombre de cada acompañante.");
     const sinElegir = r.personas.find((_, i) => !elegido[i]);
@@ -234,7 +249,7 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
                 <div className={s.campos}>
                   <label className={s.campo}>
                     <span>{abierto && i === 0 ? "Tu nombre y apellido" : x.nino ? "Nombre del niño o la niña" : "Nombre del acompañante"}</span>
-                    <input value={x.nombre} maxLength={80} onChange={(e) => persona(i, { nombre: e.target.value })} autoComplete={abierto && i === 0 ? "name" : "off"} required />
+                    <input data-nombre={i} value={x.nombre} maxLength={80} onChange={(e) => persona(i, { nombre: e.target.value })} autoComplete={abierto && i === 0 ? "name" : "off"} required />
                   </label>
                   {!(abierto && i === 0) && (
                     <p style={{ margin: 0, alignSelf: "end" }}>

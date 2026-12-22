@@ -658,6 +658,15 @@ export function Interior({
                 Abrir la lista
               </a>
             )}
+            {/* la canción se escribe y se envía en el formulario de confirmación */}
+            {visibles.includes("rsvp") && (
+              <>
+                <p className={s.texto}>Escribe tu canción al confirmar que vienes y nos llegará con tu respuesta.</p>
+                <a className={s.botonPrincipal} href="#rsvp" data-testid="proponer-cancion">
+                  Proponer mi canción
+                </a>
+              </>
+            )}
           </div>
         </div>
       </Apartado>

@@ -1,4 +1,4 @@
-import type { Contenido } from "@/contenido/modelo";
+import { pideCancion, type Contenido } from "@/contenido/modelo";
 import { RespuestaZ, tieneDatosSalud, type GrupoInvitado, type RespuestaEnviada } from "@/contenido/respuesta";
 import { cifrar, descifrar, huella } from "./cifrado";
 import { db } from "./db";
@@ -108,7 +108,7 @@ export async function guardarRespuesta(token: string, entrada: unknown, c: Conte
       paradaIda,
       autobusVueltaPlazas: vuelta,
       paradaVuelta,
-      cancion: p.cancion ? d.cancion.trim() || null : null,
+      cancion: pideCancion(c) ? d.cancion.trim() || null : null,
       comentariosEnc: p.comentarios ? cifrar(d.comentarios) : null,
       extra,
       consentimientoSalud: conSalud,

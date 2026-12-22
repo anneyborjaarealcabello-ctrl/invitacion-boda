@@ -328,6 +328,12 @@ export function apartadosVisibles(c: Contenido): SeccionId[] {
   return orden.filter((id) => estaActivo(c, id) && estadoApartado(c, id).completo);
 }
 
+/**
+ * ¿Se pide una canción al confirmar? Sí, si los novios lo activan o si se ve la playlist (que invita
+ * a proponer canciones: la propuesta se envía con la confirmación y llega a «Respuestas»).
+ */
+export const pideCancion = (c: Contenido) => c.rsvp.preguntar.cancion || apartadosVisibles(c).includes("playlist");
+
 // ── fechas ──────────────────────────────────────────────────────────────
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];

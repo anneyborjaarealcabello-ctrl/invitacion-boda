@@ -78,6 +78,23 @@ export function FormularioRsvp({ c, grupo, prueba = false, cerrado = false }: { 
   return <Formulario c={c} g={g} prueba={prueba} cerrado={cerrado} abierto={abierto} />;
 }
 
+/** Respuestas ya enviadas desde este móvil con el enlace único (para no repetirlas y poder corregirlas) */
+const CLAVE_ENVIADAS = "boda-respuestas-enviadas";
+type Enviada = { token: string; nombres: string[]; fecha: string };
+function leerEnviadas(): Enviada[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAVE_ENVIADAS) || "[]");
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.token === "string" && x.token) : [];
+  } catch {
+    return [];
+  }
+}
+function anotarEnviada(e: Enviada) {
+  try {
+    localStorage.setItem(CLAVE_ENVIADAS, JSON.stringify([...leerEnviadas().filter((x) => x.token !== e.token), e].slice(-10)));
+  } catch {}
+}
+
 function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: GrupoInvitado; prueba: boolean; cerrado: boolean; abierto: boolean }) {
   const s = useClases(sBase, sR);
   const nueva = (nino: boolean): PersonaRespuesta => ({ nombre: "", nino, asiste: true, menu: (nino && menuInfantil(c)) || (c.rsvp.menus[0] ?? ""), alergias: "", intolerancias: "", necesidades: "" });
@@ -92,6 +109,26 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
   const [error, setError] = useState<string | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(g.actualizada);
   const resumen = useRef<HTMLDivElement>(null);
+  const botonEnviar = useRef<HTMLButtonElement>(null);
+  const [enviadas, setEnviadas] = useState<Enviada[]>([]);
+  useEffect(() => {
+    if (abierto && !prueba) setEnviadas(leerEnviadas());
+  }, [abierto, prueba]);
+  // mientras el botón «Enviar respuesta» está a la vista, el control de música se aparta
+  useEffect(() => {
+    const b = botonEnviar.current;
+    if (!b || typeof IntersectionObserver === "undefined") return;
+    const raiz = document.documentElement;
+    const o = new IntersectionObserver(([e]) => {
+      if (e?.isIntersecting) raiz.setAttribute("data-enviar-visible", "");
+      else raiz.removeAttribute("data-enviar-visible");
+    });
+    o.observe(b);
+    return () => {
+      o.disconnect();
+      raiz.removeAttribute("data-enviar-visible");
+    };
+  }, [editando]);
   const p = { ...c.rsvp.preguntar, cancion: pideCancion(c) };
   const asistentes = r.personas.filter((x, i) => x.asiste && elegido[i]).length;
   const paradas = c.transporte.paradas.filter((x) => x.nombre.trim());
@@ -153,12 +190,15 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
     try {
       const res = abierto && !token ? await enviarRespuestaAbiertaAccion(r) : await enviarRespuestaAccion(token, r);
       if (res.ok) {
-        if ("token" in res && typeof res.token === "string" && res.token) setToken(res.token);
+        if ("token" in res && typeof res.token === "string" && res.token) {
+          setToken(res.token);
+          anotarEnviada({ token: res.token, nombres: r.personas.map((x) => x.nombre.trim()).filter(Boolean), fecha: res.fecha });
+        }
         setGuardadoEn(res.fecha);
         setEditando(false);
       } else setError(res.error);
     } catch {
-      setError("No hemos podido enviar tu respuesta (¿sin conexión?). Inténtalo de nuevo: no se ha perdido nada de lo que has escrito.");
+      setError("No hemos podido enviar tu respuesta. Revisa la conexión y pulsa otra vez «Enviar respuesta» (no se ha perdido nada de lo que has escrito). Si sigue sin funcionar, recarga la página o escríbenos directamente.");
     } finally {
       setEnviando(false);
     }
@@ -234,6 +274,18 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
         <p className={s.etiqueta}>Tarjeta de respuesta{c.rsvp.fechaLimite ? ` · antes del ${sinDia(c.rsvp.fechaLimite)}` : ""}</p>
         <p className={s.grupo}>{abierto ? "¿Nos acompañas?" : g.nombre}</p>
       </div>
+
+      {abierto && !token && enviadas.length > 0 && (
+        <div className={s.texto} role="note" data-testid="rsvp-ya-enviada">
+          {enviadas.map((e) => (
+            <p key={e.token} style={{ margin: "0 0 0.4rem" }}>
+              Desde este móvil ya nos enviaste la respuesta de <strong>{e.nombres.join(", ") || "tu grupo"}</strong>
+              {e.fecha ? ` el ${new Date(e.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : ""}. <a href={`/i/${e.token}`}>Ver o cambiar esa respuesta</a>
+            </p>
+          ))}
+          <p style={{ margin: 0 }}>Si respondes por otra persona, rellena la tarjeta de abajo.</p>
+        </div>
+      )}
 
       <div className={s.personas}>
         {r.personas.map((x, i) => {
@@ -451,7 +503,7 @@ function Formulario({ c, g, prueba, cerrado, abierto }: { c: Contenido; g: Grupo
           {error}
         </p>
       )}
-      <button type="submit" className={s.enviar} disabled={enviando}>
+      <button ref={botonEnviar} type="submit" className={s.enviar} disabled={enviando}>
         {enviando ? "Enviando…" : g.respuesta ? "Guardar los cambios" : "Enviar respuesta"}
       </button>
     </form>

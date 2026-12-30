@@ -654,7 +654,11 @@
 
 /* ── control de música ───────────────────────────────────────────── */
 
+/* mientras se ve el botón de enviar la respuesta, la música se aparta para no taparlo */
+:global(html[data-enviar-visible]) .musica { opacity: 0; pointer-events: none; }
+
 .musica {
+  transition: opacity 0.3s ease;
   position: fixed;
   right: max(0.9rem, env(safe-area-inset-right));
   bottom: max(0.9rem, env(safe-area-inset-bottom));

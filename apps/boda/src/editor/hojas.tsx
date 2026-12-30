@@ -713,6 +713,16 @@ export function HojaConfirmaciones({ c, cambiar }: PropsHoja) {
           </li>
         </ul>
         <div className={s.campos}>
+          {c.rsvp.abierto && (
+            <Texto
+              etiqueta="Número total de invitados"
+              valor={c.rsvp.previstos ? String(c.rsvp.previstos) : ""}
+              onCambio={(v) => r({ previstos: Math.min(5000, Math.max(0, parseInt(v.replace(/D/g, ""), 10) || 0)) })}
+              max={4}
+              placeholder="Por ejemplo, 120"
+              ayuda="Con el enlace único sirve para saber cuántas personas faltan por responder en «Respuestas»."
+            />
+          )}
           <Texto etiqueta="Fecha límite para confirmar" tipo="date" valor={c.rsvp.fechaLimite} onCambio={(v) => r({ fechaLimite: v })} ayuda="Se muestra en la invitación. Para cerrar las confirmaciones usad «Publicar»." />
           <TextoLargo etiqueta="Texto encima del formulario (opcional)" valor={c.rsvp.texto} onCambio={(v) => r({ texto: v })} max={600} filas={2} />
         </div>

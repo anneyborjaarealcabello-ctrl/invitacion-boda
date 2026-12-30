@@ -99,13 +99,16 @@ export async function informe(c: Contenido) {
     if (f.busIda) contar(paradasIda, f.paradaIda || "Sin parada indicada", f.busIda);
     if (f.busVuelta) contar(paradasVuelta, f.paradaVuelta || "Sin parada indicada", f.busVuelta);
   }
+  // Con el enlace único no hay lista previa: las plazas son el total de invitados que indican los novios
+  const respondidas = personas.filter((p) => p.estado !== "pendiente").length;
+  const totalAbierto = c.rsvp.abierto && c.rsvp.previstos > 0 ? c.rsvp.previstos : 0;
   const resumen = {
     grupos: filas.length,
     gruposRespondidos: filas.filter((f) => f.respondido).length,
-    previstos: filas.reduce((n, f) => n + f.plazas, 0),
+    previstos: totalAbierto || filas.reduce((n, f) => n + f.plazas, 0),
     confirmados: confirmadas.length,
     noAsisten: personas.filter((p) => p.estado === "no").length,
-    pendientes: personas.filter((p) => p.estado === "pendiente").length,
+    pendientes: totalAbierto ? Math.max(0, totalAbierto - respondidas) : personas.filter((p) => p.estado === "pendiente").length,
     gruposPendientes: filas.filter((f) => !f.respondido).length,
     adultos: confirmadas.filter((p) => !p.nino).length,
     ninos: confirmadas.filter((p) => p.nino).length,

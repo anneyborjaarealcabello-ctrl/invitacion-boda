@@ -186,6 +186,8 @@ export const ContenidoZ = z.object({
   rsvp: z.object({
     /** Enlace único: cada invitado escribe su nombre en la invitación general (sin lista previa) */
     abierto: z.boolean().default(false),
+    /** Enlace único: cuántas personas están invitadas en total (para contar las que faltan por responder) */
+    previstos: z.number().int().min(0).max(5000).default(0),
     fechaLimite: fecha,
     texto: texto(600),
     preguntar: z.object({
